@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js" defer></script>
 <style>
   :root{
     --bg:#090909;
@@ -306,6 +306,15 @@
   .source-note b{color:var(--muted);font-weight:450}
   .direct-status{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:7.5px;color:#d3a598;letter-spacing:.02em}
   .direct-status i{width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px rgba(255,92,53,.1);flex:none}
+  .ru-badge{color:#a9e9c1 !important;border-color:rgba(92,214,141,.3) !important;background:rgba(58,190,116,.12) !important;letter-spacing:.04em}
+  .ru-mode-note{display:flex;align-items:flex-start;gap:5px;margin:8px 1px 0;font-size:7.5px;line-height:1.5;color:#74827a}
+  .ru-mode-note b{color:#a9e9c1;font-weight:500}
+  .empty-vpn{
+    display:inline-flex;align-items:center;gap:5px;margin-top:9px;padding:3px 7px;border-radius:99px;
+    border:1px solid rgba(92,214,141,.22);background:rgba(58,190,116,.075);
+    font-family:var(--mono);font-size:6.5px;letter-spacing:.08em;text-transform:uppercase;color:#9ed9b4;
+  }
+  .empty-vpn i{width:4px;height:4px;border-radius:50%;background:#63d795;box-shadow:0 0 0 3px rgba(99,215,149,.1)}
   .direct-fallback-link{
     appearance:none;width:100%;height:27px;margin-top:9px;border:1px solid rgba(255,255,255,.1);border-radius:5px;
     background:rgba(255,255,255,.03);color:#8d8d93;font-size:8px;cursor:pointer;transition:.15s;
@@ -318,8 +327,16 @@
   }
   .player-stage.direct-loading .direct-loading-note{display:flex}
   .player-stage.direct-loading .center-play{display:none}
+  .player-stage.direct-loading .controls{opacity:.22;pointer-events:none}
+  .player-stage.direct-loading .buffering{display:none}
+  .player-stage.direct-loading video{opacity:.55;filter:blur(1px)}
+  .player-stage.direct-loading .stage-top{opacity:1;transform:none}
   .direct-loading-note strong{font-size:10.5px;font-weight:450;color:#e8e4dc;background:rgba(8,8,9,.72);padding:5px 9px;border-radius:4px;backdrop-filter:blur(8px)}
   .direct-loading-note span{font-family:var(--mono);font-size:7px;letter-spacing:.06em;color:#9a948d;background:rgba(8,8,9,.62);padding:3px 6px;border-radius:3px}
+  .player-stage.direct-loading .controls{opacity:.2;pointer-events:none}
+  .player-stage.direct-loading .buffering{display:none}
+  .player-stage.direct-loading video{opacity:.55;filter:blur(1px)}
+  .player-stage.direct-loading .stage-top{opacity:1;transform:none}
 
   /* ——— under player ——— */
   .underbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 2px 0;min-height:46px}
@@ -1023,7 +1040,7 @@
             <div class="empty-inner">
               <div class="empty-eyebrow"><i></i>Ничего не воспроизводится</div>
               <h2 class="empty-title">Что смотрим?</h2>
-              <p class="empty-sub">Найдите видео на YouTube — воспроизведём напрямую в нашем плеере. Или вставьте ссылку RuTube / VK.</p>
+              <p class="empty-sub">Найдите видео на YouTube или вставьте ссылку с RuTube / VK Видео. Площадка определится сама.</p>
               <form class="empty-search" id="emptySearchForm" role="search">
                 <svg class="search-symbol" aria-hidden="true"><use href="#i-search"></use></svg>
                 <input id="emptySearchInput" type="search" placeholder="Найти видео на YouTube…" aria-label="Поиск видео на YouTube" autocomplete="off">
@@ -1041,6 +1058,7 @@
                 <button type="button" id="emptyLinkBtn"><svg class="icon-sm" aria-hidden="true"><use href="#i-link"></use></svg>Вставить ссылку</button>
                 <button type="button" data-source-tab="link"><svg class="icon-sm" aria-hidden="true"><use href="#i-external"></use></svg>RuTube · VK</button>
               </div>
+              <div class="empty-vpn"><i></i>YouTube доступен без VPN</div>
               <div class="empty-providers">
                 <span class="empty-provider"><span class="provider-icon pi-youtube"><svg><use href="#i-play"></use></svg></span>YouTube</span>
                 <span class="empty-provider"><span class="provider-icon pi-rutube">RT</span>RuTube</span>
@@ -1060,6 +1078,7 @@
           <div class="stage-top" id="stageTop">
             <div class="file-label" title="Текущий источник"><i></i><span id="fileLabel">источник не выбран</span></div>
             <div class="stage-badges">
+              <span class="v-badge ru-badge" id="ruBadge" hidden>БЕЗ VPN</span>
               <span class="v-badge" id="stageQuality" hidden>—</span>
               <span class="v-badge" id="stageCcBadge" style="display:none">CC</span>
               <span class="v-badge" id="stageDuration">00:14</span>
@@ -1133,6 +1152,15 @@
               <span class="settings-title"><i></i>Настройки</span>
               <span class="settings-sub">CLV / 1.0</span>
             </div>
+            <div class="setting-group">
+              <div class="setting-row"><span class="setting-label">YouTube в России</span><span class="setting-value" id="ytModeStatus">авто</span></div>
+              <div class="segmented" id="ytModeOptions">
+                <button type="button" data-yt-mode="auto" class="active">Авто</button>
+                <button type="button" data-yt-mode="direct">Прямой</button>
+                <button type="button" data-yt-mode="embed">Зеркало</button>
+              </div>
+              <p class="ru-mode-note"><b>Авто:</b> прямой поток через Piped-прокси, при сбое — зеркало Invidious без YouTube-домена. VPN не нужен.</p>
+            </div>
             <div class="setting-group" id="directOptionsGroup" hidden>
               <div class="setting-row">
                 <span class="setting-label">Прямой поток</span>
@@ -1141,7 +1169,7 @@
               <div class="segmented" id="qualityOptions" style="flex-wrap:wrap"></div>
               <div class="setting-row" style="margin-top:9px"><span class="setting-label">Аудио</span><span class="setting-value" id="directAudioStatus">—</span></div>
               <div class="setting-row" style="margin-top:6px"><span class="setting-label">Поток</span><span class="setting-value" id="directStreamStatus">—</span></div>
-              <button class="direct-fallback-link" type="button" id="forceEmbedBtn">Открыть встроенный плеер (резерв)</button>
+              <button class="direct-fallback-link" type="button" id="forceEmbedBtn">Оригинальный YouTube (нужен VPN)</button>
             </div>
             <div class="setting-group">
               <div class="setting-row"><span class="setting-label">Скорость воспроизведения</span><span class="setting-value" id="speedValue">1×</span></div>
@@ -1194,11 +1222,14 @@
             </div>
           </div>
           <div class="under-right" id="videoActions">
-            <span class="privacy-mini"><svg class="icon-sm"><use href="#i-lock"></use></svg><span id="playbackPrivacy">Прямой поток</span></span>
+            <span class="privacy-mini"><svg class="icon-sm"><use href="#i-lock"></use></svg><span id="playbackPrivacy">Без регистрации</span></span>
             <div class="quick-keys"><span>пауза</span><kbd>space</kbd><span>фулскрин</span><kbd>F</kbd></div>
           </div>
           <div class="under-right embed-actions" id="embedActions" hidden>
             <span class="embed-source-note"><i></i>Резервный плеер площадки</span>
+            <button class="under-action" type="button" id="switchMirrorBtn" hidden>
+              <svg class="icon-sm" aria-hidden="true"><use href="#i-external"></use></svg>Другое зеркало
+            </button>
             <button class="under-action" type="button" id="retryDirectBtn" hidden>
               <svg class="icon-sm" aria-hidden="true"><use href="#i-play"></use></svg>Прямой поток
             </button>
@@ -1249,14 +1280,14 @@
             <button class="quick-chip" type="button" data-search-chip="lofi girl">lofi girl</button>
             <button class="quick-chip" type="button" data-search-chip="джаз">джаз</button>
           </div>
-          <div class="yt-hint" id="ytHint" aria-live="polite"><i></i><span>Введите запрос — найдём видео на YouTube</span></div>
+          <div class="yt-hint" id="ytHint" aria-live="polite"><i></i><span>Без VPN: поток через Piped-прокси, при сбое — зеркало</span></div>
           <div class="yt-results-head"><span id="searchResultsTitle">Результаты поиска</span><span id="ytCount">YouTube</span></div>
           <div class="yt-results" id="ytResults" aria-live="polite"></div>
-          <div class="yt-provider-note"><span class="dot"></span><span id="searchProviderNote">Прямой поток через Piped API · видео и звук в нашем плеере</span></div>
+          <div class="yt-provider-note"><span class="dot"></span><span id="searchProviderNote">Работает в России: поток идёт через открытый прокси, без VPN</span></div>
         </div>
 
         <div class="link-view" id="linkView" role="tabpanel" hidden>
-          <p class="link-intro">Вставьте ссылку на видео — <b>площадка определится сама.</b></p>
+              <p class="link-intro">Вставьте ссылку — <b>площадка определится сама.</b> YouTube откроется через прокси, без VPN.</p>
           <form class="link-form" id="linkForm" novalidate>
             <div class="url-field" id="urlField">
               <svg class="url-icon" aria-hidden="true"><use href="#i-link"></use></svg>
@@ -1387,16 +1418,32 @@
   };
 
   const YT_SEARCH_INSTANCES = [
+    { kind: "piped", base: "https://ytapi.dc09.ru" },
+    { kind: "piped", base: "https://pipedapi.nosebs.ru" },
     { kind: "piped", base: "https://api.piped.private.coffee" },
     { kind: "piped", base: "https://pipedapi.ducks.party" },
+    { kind: "piped", base: "https://pipedapi.r4fo.com" },
     { kind: "piped", base: "https://piped-api.garudalinux.org" },
     { kind: "invidious", base: "https://inv.nadeko.net" },
+    { kind: "invidious", base: "https://invidious.nerdvpn.de" },
     { kind: "invidious", base: "https://invidious.flokinet.to" }
   ];
 
+  const YT_EMBED_MIRRORS = [
+    { host: "inv.nadeko.net", make: (id) => `https://inv.nadeko.net/embed/${encodeURIComponent(id)}?autoplay=1` },
+    { host: "yewtu.be", make: (id) => `https://yewtu.be/embed/${encodeURIComponent(id)}?autoplay=1` },
+    { host: "invidious.private.coffee", make: (id) => `https://invidious.private.coffee/embed/${encodeURIComponent(id)}?autoplay=1` },
+    { host: "iv.melmac.space", make: (id) => `https://iv.melmac.space/embed/${encodeURIComponent(id)}?autoplay=1` },
+    { host: "invidious.nerdvpn.de", make: (id) => `https://invidious.nerdvpn.de/embed/${encodeURIComponent(id)}?autoplay=1` },
+    { host: "inv.tux.pizza", make: (id) => `https://inv.tux.pizza/embed/${encodeURIComponent(id)}?autoplay=1` }
+  ];
+
   const PIPED_STREAM_INSTANCES = [
+    "https://ytapi.dc09.ru",
+    "https://pipedapi.nosebs.ru",
     "https://api.piped.private.coffee",
     "https://pipedapi.ducks.party",
+    "https://pipedapi.r4fo.com",
     "https://piped-api.garudalinux.org",
     "https://pipedapi.adminforge.de",
     "https://pipedapi.drgns.space"
@@ -1404,6 +1451,9 @@
 
   const INVIDIOUS_STREAM_INSTANCES = [
     "https://inv.nadeko.net",
+    "https://yewtu.be",
+    "https://invidious.nerdvpn.de",
+    "https://inv.tux.pizza",
     "https://invidious.flokinet.to",
     "https://invidious.private.coffee"
   ];
@@ -1479,8 +1529,9 @@
     directOptionsGroup: $("#directOptionsGroup"), qualityOptions: $("#qualityOptions"),
     directQualityStatus: $("#directQualityStatus"), directAudioStatus: $("#directAudioStatus"),
     directStreamStatus: $("#directStreamStatus"), forceEmbedBtn: $("#forceEmbedBtn"),
-    retryDirectBtn: $("#retryDirectBtn"), directLoadingNote: $("#directLoadingNote"),
+    retryDirectBtn: $("#retryDirectBtn"), switchMirrorBtn: $("#switchMirrorBtn"), directLoadingNote: $("#directLoadingNote"),
     directLoadingTitle: $("#directLoadingTitle"), directLoadingSub: $("#directLoadingSub"),
+    ruBadge: $("#ruBadge"), ytModeOptions: $("#ytModeOptions"), ytModeStatus: $("#ytModeStatus"),
     urlField: $("#urlField"), urlInput: $("#urlInput"), urlClearBtn: $("#urlClearBtn"),
     linkHint: $("#linkHint"), linkHintText: $("#linkHint span"), linkExamples: $("#linkExamples"),
     linkForm: $("#linkForm"), linkPanel: $("#sourcePanel"), subExternalNote: $("#subExternalNote"),
@@ -1523,6 +1574,8 @@
     mode: "empty",
     embed: null,
     linkUrl: "",
+    ytMode: ["auto", "direct", "embed"].includes(storeGet("clv.ytMode", "auto")) ? storeGet("clv.ytMode", "auto") : "auto",
+    mirrorIndex: 0,
     search: { query: "", results: [], status: "idle", error: "", controller: null, requestId: 0 },
     direct: {
       requestId: 0, source: null, model: null, candidates: [],
@@ -1616,7 +1669,7 @@
     els.metaTitle.textContent = track.author || "Ваш файл";
     els.metaLine.textContent = track.metaLine || (isDirect ? "YouTube · прямой поток" : "Локальный файл");
     els.settingsSource.textContent = isDirect ? "YouTube / Piped" : "локальный файл";
-    els.playbackPrivacy.textContent = isDirect ? "Прямой поток · Piped" : "Локальное видео";
+    els.playbackPrivacy.textContent = isDirect ? "Встроенный плеер" : "Локальное видео";
     const separator = $(".meta-line .sep");
     if (track.sourceUrl) {
       els.sourceLink.hidden = false;
@@ -1683,11 +1736,14 @@
     const audio = state.direct.audio;
     if (!audio) return;
     const delta = Math.abs(audio.currentTime - els.video.currentTime);
-    if (force || delta > 0.35 || (audio.paused && !els.video.paused && els.video.readyState >= 2)) {
+    if (force || delta > 0.45 || (audio.paused && !els.video.paused && els.video.readyState >= 2)) {
       try { audio.currentTime = els.video.currentTime; } catch (_) { /* metadata may not be ready */ }
     }
-    if (els.video.paused) audio.pause();
-    else audio.play().catch(() => { /* autoplay policy */ });
+    if (els.video.paused) {
+      audio.pause();
+    } else if (audio.paused) {
+      audio.play().catch(() => { /* autoplay policy */ });
+    }
   }
 
   function showEmptyState() {
@@ -1710,6 +1766,7 @@
     } catch (_) { /* noop */ }
     els.stage.classList.remove("embed-active", "is-paused", "controls-hidden", "is-buffering", "direct-loading");
     els.stage.classList.add("is-empty");
+    els.ruBadge.hidden = true;
     els.retryDirectBtn.hidden = true;
     els.embedBackBtn.hidden = true;
     els.embedFsBtn.hidden = true;
@@ -2420,6 +2477,11 @@
     return new Promise((resolve, reject) => {
       const video = els.video;
       cleanupDirectMedia();
+      try {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+      } catch (_) { /* media reset is optional */ }
       if (window.Hls && window.Hls.isSupported()) {
         const hls = new window.Hls({ enableWorker: true, lowLatencyMode: false });
         state.direct.hls = hls;
@@ -2502,23 +2564,30 @@
     if (autoplay) {
       try {
         await video.play();
-        if (audio) await audio.play();
-      } catch (_) {
+      } catch (error) {
+        if (!error || error.name !== "NotAllowedError") throw error;
         updatePlayUI();
+      }
+      if (audio) {
+        try { await audio.play(); } catch (_) { /* браузер может заблокировать звук до клика */ }
       }
     }
   }
 
   function renderDirectQualityOptions() {
     const direct = state.direct;
-    const candidates = direct.candidates.filter((item) => item.kind !== "hls");
+    const candidates = direct.candidates
+      .map((candidate, index) => ({ candidate, index }))
+      .filter((entry) => entry.candidate.kind !== "hls")
+      .slice(0, 6);
     els.directOptionsGroup.hidden = false;
-    els.qualityOptions.innerHTML = candidates.slice(0, 6).map((candidate, index) => `
+    els.qualityOptions.innerHTML = candidates.map(({ candidate, index }) => `
       <button type="button" data-direct-quality="${index}" class="${candidate === direct.currentCandidate ? "active" : ""}" title="${escapeHTML(candidate.audioLabel || "")}">${escapeHTML(candidate.label)}</button>
     `).join("") || `<button type="button" class="active">HLS</button>`;
     els.directQualityStatus.textContent = direct.currentCandidate?.label || "авто";
     els.directAudioStatus.textContent = direct.currentCandidate?.audioLabel || "—";
-    els.directStreamStatus.textContent = `${direct.model?.engine || "direct"}${direct.currentCandidate?.kind === "hls" ? " / HLS" : ""}`;
+    const streamHost = direct.currentCandidate?.model?.host || direct.model?.host || "";
+    els.directStreamStatus.textContent = `${direct.currentCandidate?.model?.engine || direct.model?.engine || "direct"}${streamHost ? ` · ${streamHost}` : ""}${direct.currentCandidate?.kind === "hls" ? " / HLS" : ""}`;
     els.retryDirectBtn.hidden = true;
   }
 
@@ -2564,10 +2633,17 @@
       els.video.removeAttribute("src");
       els.video.load();
     } catch (_) { /* noop */ }
+    try {
+      if (els.embedFrame.getAttribute("src") && els.embedFrame.getAttribute("src") !== "about:blank") {
+        els.embedFrame.src = "about:blank";
+      }
+    } catch (_) { /* iframe may be unavailable */ }
     const poster = source.thumbnail || `https://i.ytimg.com/vi/${source.id}/hqdefault.jpg`;
     els.video.setAttribute("poster", poster);
     els.stage.classList.remove("embed-active", "is-empty", "is-paused", "controls-hidden", "is-buffering");
     els.stage.classList.add("direct-loading");
+    els.ruBadge.hidden = false;
+    els.ruBadge.textContent = "БЕЗ VPN";
     els.videoTitle.textContent = source.title || "Видео YouTube";
     els.videoAlt.textContent = "YouTube · прямой поток";
     els.nowIndex.textContent = "Подключаем поток";
@@ -2607,24 +2683,75 @@
     els.timelineThumb.style.left = "0%";
     els.timelineBuffered.style.width = "0%";
     els.subtitlesOverlay.innerHTML = "";
-    els.directLoadingTitle.textContent = "Загружаем прямой поток…";
-    els.directLoadingSub.textContent = "Piped API → video + audio";
+    els.directLoadingTitle.textContent = "YouTube без VPN…";
+    els.directLoadingSub.textContent = "Piped API → прокси-поток → video + audio";
     els.retryDirectBtn.hidden = true;
     updateSubtitleUI();
     showControls(false);
   }
 
+  function makeYouTubeMirror(source) {
+    if (!source || !source.id) return source;
+    const mirror = YT_EMBED_MIRRORS[state.mirrorIndex % YT_EMBED_MIRRORS.length] || YT_EMBED_MIRRORS[0];
+    return {
+      ...source,
+      provider: "youtube",
+      providerName: "YouTube · зеркало",
+      code: "YT",
+      hostLabel: mirror.host,
+      embedUrl: mirror.make(source.id),
+      pageUrl: source.pageUrl || `https://www.youtube.com/watch?v=${source.id}`,
+      mirrored: true
+    };
+  }
+
+  function applyYtModeUI() {
+    const labels = { auto: "авто · без VPN", direct: "прямой поток", embed: "зеркало · iframe" };
+    els.ytModeStatus.textContent = labels[state.ytMode] || "авто";
+    $$("#ytModeOptions button").forEach((button) => {
+      button.classList.toggle("active", button.dataset.ytMode === state.ytMode);
+    });
+  }
+
+  function setYtMode(mode, announce = false) {
+    state.ytMode = ["auto", "direct", "embed"].includes(mode) ? mode : "auto";
+    storeSet("clv.ytMode", state.ytMode);
+    applyYtModeUI();
+    if (announce) {
+      const label = { auto: "Авто: прокси, затем зеркало", direct: "Прямой поток, при сбое — зеркало", embed: "Зеркало-iframe без YouTube-домена" };
+      showToast(label[state.ytMode]);
+    }
+    if (state.embed && state.embed.provider === "youtube") {
+      const source = { ...state.embed, providerName: "YouTube" };
+      if (state.ytMode === "embed") {
+        const mirror = makeYouTubeMirror(source);
+        loadEmbedSource(mirror, state.linkUrl || source.pageUrl, { forceEmbed: true, mirror: true });
+      } else {
+        playYouTubeDirect(source, state.linkUrl || source.pageUrl);
+      }
+    }
+  }
+
+  function cycleYouTubeMirror() {
+    state.mirrorIndex = (state.mirrorIndex + 1) % YT_EMBED_MIRRORS.length;
+    const source = state.embed || state.direct.source;
+    if (!source) return;
+    const mirror = makeYouTubeMirror({ ...source, providerName: "YouTube" });
+    loadEmbedSource(mirror, state.linkUrl || source.pageUrl, { forceEmbed: true, mirror: true });
+    showToast(`Зеркало: ${mirror.hostLabel}`);
+  }
+
   function fallbackYouTubeToEmbed(reason = "") {
-    const source = state.embed && state.embed.provider === "youtube" ? state.embed : state.direct.source;
+    const source = state.direct.source || (state.embed && state.embed.provider === "youtube" ? state.embed : null);
     if (!source) return;
     state.direct.requestId += 1;
     cleanupDirectMedia();
     endDirectSession();
     state.tracks = state.tracks.filter((track) => !track.isYouTubeDirect);
     if (!state.tracks.some((track) => track.id === state.currentId)) state.currentId = null;
-    showToast(reason ? "Прямой поток недоступен — включён встроенный плеер" : "Включён встроенный плеер", true);
-    loadEmbedSource(source, state.linkUrl || source.pageUrl, { forceEmbed: true });
-    if (state.embed && state.embed.provider === "youtube") els.retryDirectBtn.hidden = false;
+    const mirror = makeYouTubeMirror(source);
+    showToast(reason ? "Прямой поток недоступен — включено зеркало без VPN" : "Включено зеркало YouTube", true);
+    loadEmbedSource(mirror, state.linkUrl || source.pageUrl, { forceEmbed: true, mirror: true });
   }
 
   async function playYouTubeDirect(source, rawInput) {
@@ -2645,28 +2772,37 @@
     state.currentId = fallbackLocal ? fallbackLocal.id : null;
     showDirectLoadingUI(source);
     const isCurrent = () => state.direct.requestId === requestId && state.mode === "direct-loading";
+    if (!navigator.onLine) {
+      fallbackYouTubeToEmbed("offline");
+      return;
+    }
 
-    let model = null;
+    let primaryModel = null;
     try {
-      model = await Promise.race([
-        resolveYouTubeStreamModel(source.id),
-        new Promise((_, reject) => window.setTimeout(() => reject(new Error("stream-api-timeout")), 18000))
+      primaryModel = await Promise.race([
+        Promise.any([
+          fetchPipedStreams(source.id),
+          fetchInvidiousStreams(source.id)
+        ]),
+        new Promise((_, reject) => window.setTimeout(() => reject(new Error("stream-api-timeout")), 14000))
       ]);
     } catch (_) {
-      if (!isCurrent()) return;
+      primaryModel = null;
+    }
+    if (!isCurrent()) return;
+    if (!primaryModel) {
       fallbackYouTubeToEmbed("api");
       return;
     }
-    if (!isCurrent()) return;
-    state.direct.model = model;
-    if (model.title) source.title = model.title;
-    if (model.author) source.author = model.author;
-    source.thumbnail = model.thumbnail;
+    state.direct.model = primaryModel;
+    if (primaryModel.title) source.title = primaryModel.title;
+    if (primaryModel.author) source.author = primaryModel.author;
+    source.thumbnail = primaryModel.thumbnail;
     els.videoTitle.textContent = source.title;
-    els.videoAlt.textContent = `${model.author} · прямой поток`;
-    els.metaTitle.textContent = model.author;
-    els.metaLine.textContent = `${model.engine} · готовим видеодорожку`;
-    const candidates = buildDirectCandidates(model);
+    els.videoAlt.textContent = `${primaryModel.author} · прямой поток`;
+    els.metaTitle.textContent = primaryModel.author;
+    els.metaLine.textContent = `${primaryModel.engine} · готовим видеодорожку`;
+    const candidates = buildDirectCandidates(primaryModel).map((candidate) => ({ ...candidate, model: primaryModel }));
     state.direct.candidates = candidates;
     if (!candidates.length) {
       fallbackYouTubeToEmbed("no-streams");
@@ -2682,7 +2818,7 @@
       }
       const candidate = candidates[(startIndex + offset) % candidates.length];
       if (!isCurrent()) return;
-      els.directLoadingSub.textContent = `${model.engine} · ${candidate.label}${candidate.audioUrl ? " + audio" : ""}`;
+      els.directLoadingSub.textContent = `${candidate.model?.engine || primaryModel.engine} · ${candidate.label}${candidate.audioUrl ? " + audio" : ""}`;
       try {
         await activateDirectCandidate(candidate, 0, true);
         if (!isCurrent()) return;
@@ -2696,7 +2832,7 @@
         els.embedFsBtn.hidden = true;
         els.videoActions.hidden = false;
         els.embedActions.hidden = true;
-        adoptDirectTrack(source, model, candidate);
+        adoptDirectTrack(source, candidate.model || primaryModel, candidate);
         updatePlayUI();
         updateTimeline();
         renderActiveSubtitles(true);
@@ -2743,6 +2879,7 @@
 
   function setVideoModeUI() {
     endDirectSession();
+    els.ruBadge.hidden = true;
     state.mode = "video";
     state.embed = null;
     window.clearTimeout(state.hideTimer);
@@ -2754,11 +2891,13 @@
     } catch (_) { /* iframe may be unavailable */ }
     els.embedBackBtn.hidden = true;
     els.embedFsBtn.hidden = true;
+    els.switchMirrorBtn.hidden = true;
     els.videoActions.hidden = false;
     els.embedActions.hidden = true;
     els.subExternalNote.hidden = true;
     els.stageDuration.hidden = false;
     els.stageCcBadge.hidden = false;
+    els.ruBadge.hidden = true;
     updateSubtitleUI();
   }
 
@@ -2789,12 +2928,19 @@
   function loadEmbedSource(source, rawInput, options = {}) {
     if (!source) return;
     if (source.provider === "youtube" && !options.forceEmbed) {
+      if (state.ytMode === "embed") {
+        const mirror = makeYouTubeMirror(source);
+        loadEmbedSource(mirror, rawInput, { forceEmbed: true, mirror: true });
+        return;
+      }
       playYouTubeDirect(source, rawInput);
       return;
     }
     if (!source.embedUrl) return;
     endDirectSession();
     cleanupDirectMedia();
+    els.ruBadge.hidden = !(options.mirror || source.mirrored);
+    els.ruBadge.textContent = "БЕЗ VPN";
     state.mode = "embed";
     state.embed = source;
     state.linkUrl = rawInput || source.input || "";
@@ -2828,7 +2974,8 @@
     els.embedFsBtn.hidden = false;
     els.videoActions.hidden = true;
     els.embedActions.hidden = false;
-    els.retryDirectBtn.hidden = source.provider !== "youtube";
+    els.retryDirectBtn.hidden = !(source.provider === "youtube" && source.mirrored);
+    els.switchMirrorBtn.hidden = !(source.provider === "youtube" && source.mirrored);
     els.subExternalNote.hidden = false;
     els.stageCcBadge.hidden = true;
     els.sourceLink.hidden = false;
@@ -2855,13 +3002,9 @@
   function returnToVideo(autoplay = false) {
     if (state.mode !== "embed") return;
     const track = currentTrack();
-    if (!track) {
+    if (!track || track.isYouTubeDirect) {
       showEmptyState();
       showToast("Источник закрыт. Выберите новое видео");
-      return;
-    }
-    if (track.isYouTubeDirect) {
-      playYouTubeDirect(state.embed || state.direct.source, state.linkUrl);
       return;
     }
     setVideoModeUI();
@@ -2962,7 +3105,7 @@
   }
 
   function updatePlayUI() {
-    if (state.mode === "embed") {
+    if (state.mode === "embed" || state.mode === "direct-loading") {
       stopSubtitleSync();
       return;
     }
@@ -3604,6 +3747,9 @@
     event.preventDefault();
     runYoutubeSearch(els.ytSearchInput.value);
   });
+  window.addEventListener("online", () => {
+    if (state.mode === "embed" && state.embed?.mirrored) showToast("Сеть восстановлена — можно снова попробовать прямой поток");
+  });
   els.emptySearchForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const query = els.emptySearchInput.value.trim();
@@ -3799,14 +3945,19 @@
     const source = state.embed || state.direct.source;
     if (!source) return;
     closeSettings();
-    loadEmbedSource(source, state.linkUrl || source.pageUrl, { forceEmbed: true });
-    showToast("Встроенный плеер YouTube — резервный режим");
+    loadEmbedSource({ ...source, providerName: "YouTube", mirrored: false }, state.linkUrl || source.pageUrl, { forceEmbed: true });
+    showToast("Оригинальный iframe YouTube — может потребоваться VPN");
   });
   els.retryDirectBtn.addEventListener("click", () => {
     const source = state.embed;
     if (!source || source.provider !== "youtube") return;
     els.retryDirectBtn.hidden = true;
     playYouTubeDirect(source, state.linkUrl || source.pageUrl);
+  });
+  els.switchMirrorBtn.addEventListener("click", cycleYouTubeMirror);
+  els.ytModeOptions.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-yt-mode]");
+    if (button) setYtMode(button.dataset.ytMode, true);
   });
   els.pipBtn.addEventListener("click", togglePictureInPicture);
   els.fsBtn.addEventListener("click", toggleFullscreen);
@@ -3960,7 +4111,8 @@
 
   /* ——— init ——— */
   renderLinkExamples();
-  renderSearchStatus("Найдите видео на YouTube", "Введите запрос выше. Покажем обложки, авторов и длительность — выбирайте и смотрите.");
+  applyYtModeUI();
+  renderSearchStatus("Найдите видео на YouTube", "Работает без VPN: поток открывается через прокси в нашем плеере, при сбое — зеркало YouTube. Покажем обложки, авторов и длительность.");
   applyMediaStateToVideo();
   setVolume(state.volume, false);
   setPlaybackRate(1, false);
