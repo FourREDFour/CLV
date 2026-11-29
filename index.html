@@ -564,6 +564,187 @@
   }
   .sub-external-note .icon-sm{width:11px;height:11px;margin-top:1px;flex:none;color:#ff8f71}
 
+  /* ——— source tabs + YouTube search ——— */
+  .source-tabs{display:flex;gap:2px;padding:4px 6px 0;border-bottom:1px solid var(--line);background:rgba(0,0,0,.12)}
+  .source-tab{
+    appearance:none;position:relative;flex:1;height:29px;border:0;background:transparent;
+    color:#77777d;font-size:9.5px;display:flex;align-items:center;justify-content:center;gap:5px;
+    cursor:pointer;transition:color .16s;padding:0;
+  }
+  .source-tab .icon-sm{width:11px;height:11px}
+  .source-tab::after{content:"";position:absolute;left:13px;right:13px;bottom:-1px;height:1.5px;border-radius:2px;background:transparent;transition:background .16s}
+  .source-tab:hover{color:#d8d4cd}
+  .source-tab.active{color:#f0ece5}
+  .source-tab.active::after{background:var(--accent)}
+  .search-view,.link-view{padding:12px}
+  .yt-search-form{display:flex;flex-direction:column;gap:6px}
+  .yt-search-row{display:flex;gap:5px;min-width:0}
+  .yt-field{
+    position:relative;display:flex;align-items:center;gap:7px;height:35px;flex:1;min-width:0;
+    border:1px solid rgba(255,255,255,.13);border-radius:7px;background:#0a0a0b;
+    padding:0 8px;transition:border-color .18s,box-shadow .18s;
+  }
+  .yt-field:focus-within{border-color:rgba(255,92,53,.6);box-shadow:0 0 0 3px rgba(255,92,53,.075)}
+  .yt-field svg{width:13px;height:13px;color:#65656b;flex:none}
+  .yt-field:focus-within svg{color:var(--accent)}
+  .yt-field input{border:0;outline:0;background:transparent;min-width:0;width:100%;flex:1;color:#eeeae3;font-size:10.5px;line-height:1}
+  .yt-field input::placeholder{color:#5d5d63}
+  .yt-submit{
+    appearance:none;width:35px;height:35px;flex:none;border:1px solid rgba(255,92,53,.35);border-radius:7px;
+    background:var(--accent);color:#1b0c08;display:grid;place-items:center;cursor:pointer;transition:filter .16s;
+  }
+  .yt-submit:hover{filter:brightness(1.09)}
+  .yt-submit:disabled{opacity:.55;cursor:wait}
+  .yt-submit .icon{width:14px;height:14px}
+  .quick-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+  .quick-chip{
+    appearance:none;height:22px;padding:0 7px;border:1px solid rgba(255,255,255,.085);border-radius:99px;
+    background:rgba(255,255,255,.025);color:#84848a;font-size:8px;cursor:pointer;transition:.15s;white-space:nowrap;
+  }
+  .quick-chip:hover{color:#ffab93;border-color:rgba(255,92,53,.3);background:rgba(255,92,53,.05)}
+  .yt-hint{
+    display:flex;align-items:flex-start;gap:5px;margin:8px 1px 0;min-height:11px;
+    font-family:var(--mono);font-size:7px;line-height:1.5;color:#5f5f65;
+  }
+  .yt-hint i{width:3px;height:3px;border-radius:50%;background:#5a5a60;flex:none;margin-top:4px}
+  .yt-hint.ok{color:#c9a597}.yt-hint.ok i{background:var(--accent)}
+  .yt-hint.error{color:#ff8b8b}.yt-hint.error i{background:#ff5d5d}
+  .yt-results-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:11px 1px 6px}
+  .yt-results-head span:first-child{font-family:var(--mono);font-size:7px;letter-spacing:.11em;text-transform:uppercase;color:#606066}
+  .yt-results-head span:last-child{font-family:var(--mono);font-size:6.5px;color:#77777d}
+  .yt-results{display:flex;flex-direction:column;gap:3px;max-height:292px;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a3a3f transparent}
+  .yt-results::-webkit-scrollbar{width:3px}
+  .yt-results::-webkit-scrollbar-thumb{background:#37373c;border-radius:9px}
+  .yt-result{
+    appearance:none;display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;padding:5px;
+    border:1px solid transparent;border-radius:6px;background:transparent;color:var(--text);
+    text-align:left;cursor:pointer;transition:background .15s,border-color .15s;
+  }
+  .yt-result:hover{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.06)}
+  .yt-thumb{
+    position:relative;width:88px;aspect-ratio:16/9;border-radius:4px;overflow:hidden;
+    background:linear-gradient(135deg,#242426,#141416);border:1px solid rgba(255,255,255,.075);
+  }
+  .yt-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s,opacity .2s;opacity:.9}
+  .yt-result:hover .yt-thumb img{transform:scale(1.04);opacity:1}
+  .yt-thumb-duration{
+    position:absolute;right:3px;bottom:3px;padding:2px 3px;border-radius:2px;
+    background:rgba(5,5,6,.86);font-family:var(--mono);font-size:6.5px;color:#f1ede6;letter-spacing:.01em;
+  }
+  .yt-thumb-play{
+    position:absolute;left:50%;top:50%;width:19px;height:19px;margin:-9.5px 0 0 -9.5px;border-radius:50%;
+    background:rgba(7,7,8,.64);display:grid;place-items:center;opacity:0;transition:opacity .15s;
+  }
+  .yt-thumb-play svg{width:8px;height:8px;fill:#fff;margin-left:1px}
+  .yt-result:hover .yt-thumb-play{opacity:1}
+  .yt-copy{min-width:0;align-self:center}
+  .yt-title{
+    font-size:9.5px;font-weight:450;line-height:1.38;color:#d4d1cb;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .yt-result:hover .yt-title{color:#f6f2eb}
+  .yt-author{display:flex;align-items:center;gap:3px;margin-top:4px;font-size:8px;color:#818187;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .yt-author .verified{width:8px;height:8px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.12);flex:none}
+  .yt-author .verified svg{width:5px;height:5px;color:#9d9da2}
+  .yt-stats{margin-top:2px;font-family:var(--mono);font-size:6.5px;color:#5f5f65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .yt-status{padding:21px 12px;text-align:center;border:1px dashed rgba(255,255,255,.1);border-radius:7px;background:rgba(255,255,255,.014)}
+  .yt-status-icon{width:29px;height:29px;margin:0 auto 8px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);display:grid;place-items:center;color:#818187}
+  .yt-status-icon .icon-sm{width:12px;height:12px}
+  .yt-status strong{display:block;font-size:9.5px;font-weight:450;color:#c4c1bb}
+  .yt-status p{margin:4px auto 0;max-width:230px;font-size:8px;line-height:1.55;color:#6e6e74}
+  .yt-status .yt-retry{
+    appearance:none;margin-top:8px;height:24px;padding:0 9px;border-radius:4px;
+    border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.04);color:#b9b5ae;
+    font-size:8px;cursor:pointer;transition:.15s;
+  }
+  .yt-status .yt-retry:hover{color:#fff;border-color:rgba(255,92,53,.35)}
+  .yt-skeleton{display:grid;grid-template-columns:88px 1fr;gap:8px;padding:5px}
+  .yt-skeleton-thumb{width:88px;aspect-ratio:16/9;border-radius:4px;background:linear-gradient(90deg,#1b1b1d 25%,#242427 50%,#1b1b1d 75%);background-size:200% 100%;animation:shimmer 1.2s infinite}
+  .yt-skeleton-lines{display:flex;flex-direction:column;gap:5px;justify-content:center}
+  .yt-skeleton-lines i{height:6px;border-radius:3px;background:linear-gradient(90deg,#1b1b1d 25%,#242427 50%,#1b1b1d 75%);background-size:200% 100%;animation:shimmer 1.2s infinite}
+  .yt-skeleton-lines i:nth-child(2){width:76%}
+  .yt-skeleton-lines i:nth-child(3){width:42%;height:4px}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .yt-provider-note{display:flex;align-items:center;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.065);font-family:var(--mono);font-size:6.8px;line-height:1.5;color:#5b5b61}
+  .yt-provider-note .dot{width:3px;height:3px;border-radius:50%;background:#ff5c35;flex:none;box-shadow:0 0 0 2px rgba(255,92,53,.09)}
+
+  /* ——— empty player ——— */
+  .empty-state{
+    position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;
+    padding:28px 24px;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(255,92,53,.13),transparent 57%),
+      radial-gradient(ellipse at 88% 100%,rgba(80,96,170,.09),transparent 55%),
+      linear-gradient(145deg,#0e0e10 0%,#070708 100%);
+  }
+  .empty-state::before{
+    content:"";position:absolute;inset:0;opacity:.4;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.032) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(ellipse at center,#000 12%,transparent 74%);
+    -webkit-mask-image:radial-gradient(ellipse at center,#000 12%,transparent 74%);
+  }
+  .empty-inner{position:relative;width:min(500px,100%);margin:auto}
+  .empty-eyebrow{display:flex;align-items:center;justify-content:center;gap:7px;font-family:var(--mono);font-size:7.5px;letter-spacing:.17em;text-transform:uppercase;color:#8a817a}
+  .empty-eyebrow i{width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(255,92,53,.1)}
+  .empty-title{margin:9px 0 0;font-size:clamp(24px,3vw,38px);font-weight:500;letter-spacing:-.05em;line-height:1.03;color:#f5f1ea}
+  .empty-sub{margin:8px auto 0;max-width:335px;font-size:10.5px;line-height:1.6;color:#8b8883}
+  .empty-search{
+    display:flex;align-items:center;gap:6px;width:100%;height:44px;margin:17px auto 0;padding:0 5px 0 13px;
+    border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(12,12,13,.86);
+    box-shadow:0 15px 40px rgba(0,0,0,.3);transition:border-color .2s,box-shadow .2s;
+  }
+  .empty-search:focus-within{border-color:rgba(255,92,53,.65);box-shadow:0 15px 45px rgba(0,0,0,.35),0 0 0 3px rgba(255,92,53,.08)}
+  .empty-search .search-symbol{width:15px;height:15px;color:#6e6e73;flex:none}
+  .empty-search:focus-within .search-symbol{color:var(--accent)}
+  .empty-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f2eee7;font-size:11.5px}
+  .empty-search input::placeholder{color:#69696f}
+  .empty-search button{
+    appearance:none;flex:none;height:33px;padding:0 13px;border:0;border-radius:6px;background:var(--accent);
+    color:#1a0b07;font-weight:600;font-size:9.5px;display:flex;align-items:center;gap:5px;cursor:pointer;transition:.16s;
+  }
+  .empty-search button:hover{filter:brightness(1.07)}
+  .empty-search button .icon-sm{width:10px;height:10px;fill:currentColor}
+  .empty-chips{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .empty-chips button{
+    appearance:none;border:1px solid rgba(255,255,255,.075);border-radius:99px;background:rgba(255,255,255,.025);
+    color:#7e7e84;font-size:7.5px;padding:4px 7px;cursor:pointer;transition:.15s;
+  }
+  .empty-chips button:hover{color:#d9d5ce;border-color:rgba(255,255,255,.17)}
+  .empty-divider{display:flex;align-items:center;gap:8px;margin:12px auto 0;max-width:350px;color:#5a5a60;font-family:var(--mono);font-size:6.5px;letter-spacing:.07em;text-transform:uppercase}
+  .empty-divider::before,.empty-divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.07)}
+  .empty-secondary{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:9px;flex-wrap:wrap}
+  .empty-secondary button{
+    appearance:none;height:27px;padding:0 9px;border:1px solid rgba(255,255,255,.1);border-radius:5px;
+    background:rgba(255,255,255,.03);color:#a6a29c;font-size:8.5px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:.15s;
+  }
+  .empty-secondary button:hover{color:#fff;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06)}
+  .empty-secondary .icon-sm{width:10px;height:10px}
+  .empty-providers{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:15px}
+  .empty-provider{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:6.5px;letter-spacing:.05em;color:#5f5f65}
+  .empty-provider .provider-icon{width:16px;height:16px;border-radius:3px;font-size:5px}
+  .empty-provider .provider-icon svg{width:7px;height:7px}
+  .player-stage.is-empty video,.player-stage.is-empty .stage-fallback,.player-stage.is-empty .stage-top,
+  .player-stage.is-empty .center-play,.player-stage.is-empty .controls,.player-stage.is-empty .sub-overlay,
+  .player-stage.is-empty .stage-top{display:none!important}
+  .player-stage.is-empty .empty-state{display:flex}
+  .player-stage.is-empty .buffering{display:none}
+  @media(max-width:760px){
+    .empty-state{padding:17px 14px}
+    .empty-eyebrow{font-size:6.5px}
+    .empty-title{font-size:clamp(21px,6vw,28px);margin-top:6px}
+    .empty-sub{font-size:8.5px;margin-top:5px;max-width:270px;line-height:1.45}
+    .empty-search{height:37px;margin-top:10px;padding-left:10px}
+    .empty-search input{font-size:10px}
+    .empty-search button{height:28px;padding:0 9px;font-size:8px}
+    .empty-chips{margin-top:6px}
+    .empty-chips button{font-size:6.5px;padding:3px 5px}
+    .empty-divider{margin-top:8px;font-size:6px}
+    .empty-secondary{margin-top:6px;gap:4px}
+    .empty-secondary button{height:23px;font-size:7.5px;padding:0 7px}
+    .empty-providers{display:none}
+  }
+
   /* ——— embedded sources ——— */
   .embed-layer{position:absolute;inset:0;z-index:1;display:none;background:#050505}
   .embed-layer iframe{width:100%;height:100%;display:block;border:0;background:#050505}
@@ -752,6 +933,7 @@
   <symbol id="i-muted" viewBox="0 0 24 24"><path d="M11 5 6.2 8.8H2.8v6.4h3.4L11 19V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m15.2 9.3 5 5.4m0-5.4-5 5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-cc" viewBox="0 0 24 24"><rect x="2.4" y="4.6" width="19.2" height="14.8" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.65"/><path d="M10 9.6a2.5 2.5 0 1 0 0 4.8M18 9.6a2.5 2.5 0 1 0 0 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7.5h7M15.5 7.5H20M4 16.5h4.5M13 16.5h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="13" cy="7.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10.5" cy="16.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.3 4.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="m9.5 14.5 5-5M7.6 16.4l-1.1 1.1a3.9 3.9 0 0 1-5.5-5.5l3.3-3.3A3.9 3.9 0 0 1 9.8 8M16.4 7.6l1.1-1.1a3.9 3.9 0 0 1 5.5 5.5l-3.3 3.3A3.9 3.9 0 0 1 14.2 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8.5 3.5H5a1.5 1.5 0 0 0-1.5 1.5v3.5M15.5 3.5H19A1.5 1.5 0 0 1 20.5 5v3.5M8.5 20.5H5A1.5 1.5 0 0 1 3.5 19v-3.5M15.5 20.5H19a1.5 1.5 0 0 0 1.5-1.5v-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
@@ -783,9 +965,12 @@
       <button type="button" id="navKeys">Клавиши</button>
     </nav>
     <div class="top-actions">
-      <span class="local-status"><i></i>Приватно · локально</span>
-      <button class="btn-open" type="button" id="openHeaderBtn" title="Открыть видеофайл">
-        <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg><span>Открыть файл</span>
+      <span class="local-status"><i></i>Приватно · без регистрации</span>
+      <button class="icon-button" type="button" id="openHeaderBtn" aria-label="Открыть видеофайл" title="Открыть локальный видеофайл">
+        <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+      </button>
+      <button class="btn-open" type="button" id="openSearchBtn" title="Найти видео на YouTube">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>Найти видео</span>
       </button>
       <button class="icon-button" type="button" id="headerFsBtn" aria-label="На весь экран" title="Нативный fullscreen (F)">
         <svg class="icon" aria-hidden="true"><use href="#i-expand" id="headerFsIconUse"></use></svg>
@@ -798,35 +983,62 @@
       <div class="nowbar reveal" style="animation-delay:.04s">
         <div style="min-width:0">
           <div class="kicker">
-            <span class="live"></span><span>Сейчас в плеере</span><span class="slash">/</span><span class="k-index" id="nowIndex">Демо-ролик</span>
+            <span class="live"></span><span>Сейчас в плеере</span><span class="slash">/</span><span class="k-index" id="nowIndex">Источник не выбран</span>
           </div>
           <div class="title-line">
-            <h1 id="videoTitle">Ночной город</h1>
-            <span class="title-alt" id="videoAlt">Nightfall, 01</span>
+            <h1 id="videoTitle">Что смотрим?</h1>
+            <span class="title-alt" id="videoAlt">YouTube · RuTube · VK</span>
           </div>
         </div>
         <div class="nowbar-meta">
-          <span class="chip accent" id="qualityChip">4K</span>
-          <span class="chip" id="fpsChip"><span class="tiny-dot"></span>30 FPS</span>
-          <span class="chip" id="ratioChip">16:9</span>
+          <span class="chip accent" id="qualityChip">—</span>
+          <span class="chip" id="fpsChip"><span class="tiny-dot"></span>—</span>
+          <span class="chip" id="ratioChip">Без источника</span>
         </div>
       </div>
 
       <div class="stage-wrap reveal" style="animation-delay:.08s">
-        <div class="player-stage is-paused" id="playerStage">
+        <div class="player-stage is-empty" id="playerStage">
           <div class="stage-fallback" aria-hidden="true"><svg><use href="#i-film"></use></svg></div>
-          <video id="video" playsinline webkit-playsinline preload="metadata"
-            poster="https://images.pexels.com/videos/35079542/pexels-photo-35079542.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=720&w=1280"
-            aria-label="Видео: Ночной город"></video>
+          <video id="video" playsinline webkit-playsinline preload="metadata" aria-label="Видео"></video>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-inner">
+              <div class="empty-eyebrow"><i></i>Ничего не воспроизводится</div>
+              <h2 class="empty-title">Что смотрим?</h2>
+              <p class="empty-sub">Найдите видео на YouTube или вставьте ссылку с RuTube / VK Видео. Площадка определится сама.</p>
+              <form class="empty-search" id="emptySearchForm" role="search">
+                <svg class="search-symbol" aria-hidden="true"><use href="#i-search"></use></svg>
+                <input id="emptySearchInput" type="search" placeholder="Найти видео на YouTube…" aria-label="Поиск видео на YouTube" autocomplete="off">
+                <button type="submit">Найти</button>
+              </form>
+              <div class="empty-chips" id="emptyChips">
+                <button type="button" data-search-chip="космос 4K">космос 4K</button>
+                <button type="button" data-search-chip="природа 4K">природа 4K</button>
+                <button type="button" data-search-chip="lofi girl">lofi girl</button>
+                <button type="button" data-search-chip="документальный фильм">документальное</button>
+              </div>
+              <div class="empty-divider">или</div>
+              <div class="empty-secondary">
+                <button type="button" data-open-file><svg class="icon-sm" aria-hidden="true"><use href="#i-upload"></use></svg>Открыть файл</button>
+                <button type="button" id="emptyLinkBtn"><svg class="icon-sm" aria-hidden="true"><use href="#i-link"></use></svg>Вставить ссылку</button>
+                <button type="button" data-source-tab="link"><svg class="icon-sm" aria-hidden="true"><use href="#i-external"></use></svg>RuTube · VK</button>
+              </div>
+              <div class="empty-providers">
+                <span class="empty-provider"><span class="provider-icon pi-youtube"><svg><use href="#i-play"></use></svg></span>YouTube</span>
+                <span class="empty-provider"><span class="provider-icon pi-rutube">RT</span>RuTube</span>
+                <span class="empty-provider"><span class="provider-icon pi-vk">VK</span>VK Видео</span>
+              </div>
+            </div>
+          </div>
           <div class="embed-layer" id="embedLayer">
             <iframe id="videoEmbed" title="Встроенный видеоплеер" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write; screen-wake-lock" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
           </div>
           <span class="buffering" aria-hidden="true"></span>
 
           <div class="stage-top" id="stageTop">
-            <div class="file-label" title="Текущий файл"><i></i><span id="fileLabel">nightfall_city_4k.mp4</span></div>
+            <div class="file-label" title="Текущий источник"><i></i><span id="fileLabel">источник не выбран</span></div>
             <div class="stage-badges">
-              <span class="v-badge" id="stageQuality">4K</span>
+              <span class="v-badge" id="stageQuality" hidden>—</span>
               <span class="v-badge" id="stageCcBadge" style="display:none">CC</span>
               <span class="v-badge" id="stageDuration">00:14</span>
               <button class="embed-action" id="embedBackBtn" type="button" title="Вернуться к видео" hidden>
@@ -943,10 +1155,10 @@
 
         <div class="underbar">
           <div class="media-meta">
-            <span class="meta-index" id="metaIndex">01</span>
+            <span class="meta-index" id="metaIndex">—</span>
             <div class="meta-copy">
-              <div class="meta-title"><span id="metaTitle">Altaf Shah</span><span class="verified" title="Демонстрационный источник"><svg><use href="#i-check"></use></svg></span></div>
-              <div class="meta-line"><span id="metaLine">Демо-ролик · Pexels</span><span class="sep">/</span><a href="https://www.pexels.com/video/aerial-night-view-of-urban-street-35079542/" id="sourceLink" target="_blank" rel="noopener noreferrer">источник</a></div>
+              <div class="meta-title"><span id="metaTitle">CLV Player</span><span class="verified" title="Локальный плеер"><svg><use href="#i-check"></use></svg></span></div>
+              <div class="meta-line"><span id="metaLine">YouTube · RuTube · VK Видео</span><span class="sep">/</span><a href="#" id="sourceLink" target="_blank" rel="noopener noreferrer" hidden>источник</a></div>
             </div>
           </div>
           <div class="under-right" id="videoActions">
@@ -970,12 +1182,45 @@
     </section>
 
     <aside class="side reveal" id="sidePanel" style="animation-delay:.12s">
-      <section class="panel link-panel" id="linkPanel" aria-label="Смотреть по ссылке">
+      <section class="panel link-panel" id="sourcePanel" aria-label="Источник видео">
         <div class="panel-head">
-          <div class="panel-title"><svg class="icon-sm" style="width:12px;height:12px;color:#ff8b6c" aria-hidden="true"><use href="#i-link"></use></svg>Смотреть по ссылке</div>
-          <span class="panel-badge">3 площадки</span>
+          <div class="panel-title"><svg class="icon-sm" style="width:12px;height:12px;color:#ff8b6c" aria-hidden="true"><use href="#i-search"></use></svg>Источник</div>
+          <span class="panel-badge" id="sourceBadge">YouTube</span>
         </div>
-        <div class="link-body">
+        <div class="source-tabs" role="tablist" aria-label="Способ выбора видео">
+          <button class="source-tab active" type="button" data-source-tab="search" role="tab" aria-selected="true" id="sourceTabSearch">
+            <svg class="icon-sm" aria-hidden="true"><use href="#i-search"></use></svg>Поиск YouTube
+          </button>
+          <button class="source-tab" type="button" data-source-tab="link" role="tab" aria-selected="false" id="sourceTabLink">
+            <svg class="icon-sm" aria-hidden="true"><use href="#i-link"></use></svg>По ссылке
+          </button>
+        </div>
+
+        <div class="search-view" id="searchView" role="tabpanel">
+          <form class="yt-search-form" id="ytSearchForm" role="search">
+            <div class="yt-search-row">
+              <div class="yt-field">
+                <svg aria-hidden="true"><use href="#i-search"></use></svg>
+                <input id="ytSearchInput" type="search" placeholder="Запрос на YouTube…" aria-label="Поисковый запрос YouTube" autocomplete="off">
+              </div>
+              <button class="yt-submit" type="submit" id="ytSearchBtn" aria-label="Искать на YouTube" title="Искать">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+              </button>
+            </div>
+          </form>
+          <div class="quick-chips" id="ytQuickChips">
+            <button class="quick-chip" type="button" data-search-chip="природа 4K">природа 4K</button>
+            <button class="quick-chip" type="button" data-search-chip="космос">космос</button>
+            <button class="quick-chip" type="button" data-search-chip="lofi girl">lofi girl</button>
+            <button class="quick-chip" type="button" data-search-chip="джаз">джаз</button>
+          </div>
+          <div class="yt-hint" id="ytHint" aria-live="polite"><i></i><span>Введите запрос — найдём видео на YouTube</span></div>
+          <div class="yt-results-head"><span>Результаты поиска</span><span id="ytCount">YouTube</span></div>
+          <div class="yt-results" id="ytResults" aria-live="polite"></div>
+          <div class="yt-provider-note"><span class="dot"></span>Поиск по открытому API · ролик открывается во встроенном плеере YouTube</div>
+        </div>
+
+        <div class="link-view" id="linkView" role="tabpanel" hidden>
           <p class="link-intro">Вставьте ссылку на видео — <b>площадка определится сама.</b></p>
           <form class="link-form" id="linkForm" novalidate>
             <div class="url-field" id="urlField">
@@ -994,7 +1239,7 @@
           <div class="link-examples" id="linkExamples"></div>
           <div class="link-note">
             <svg class="icon-sm" aria-hidden="true"><use href="#i-lock"></use></svg>
-            <span>Публичные видео. Если автор запретил встраивание, откройте ролик на площадке — или вернитесь к <button type="button" id="demoTrackBtn">демо-ролику</button>.</span>
+            <span>Публичные видео. Если автор запретил встраивание, откройте ролик на площадке. Нужен файл с устройства? <button type="button" data-open-file>Открыть локальное видео</button></span>
           </div>
         </div>
       </section>
@@ -1013,12 +1258,11 @@
             <div class="sub-empty-icon"><span>CC</span><i></i></div>
             <div class="sub-empty">
               <h3>Дорожка не подключена</h3>
-              <p>Загрузите файл .SRT или .VTT — субтитры появятся поверх видео автоматически.</p>
+              <p>Для локального файла загрузите .SRT или .VTT — субтитры появятся поверх видео автоматически.</p>
             </div>
             <button class="sub-upload" type="button" id="uploadSubBtn">
               <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>Загрузить субтитры
             </button>
-            <button class="sub-demo" type="button" id="demoSubBtn">или включить демо-дорожку</button>
           </div>
 
           <div id="subLoaded" class="loaded-hidden">
@@ -1055,8 +1299,8 @@
   </main>
 
   <footer class="footer">
-    <div class="footer-left"><span>CLV PLAYER</span><span class="footer-dot"></span><span>Версия 1.0</span><span class="footer-dot"></span><span>Без рекламы и загрузок на сервер</span></div>
-    <div class="footer-mid"><button class="footer-a" type="button" id="footerOpen">Открыть файл</button><button class="footer-a" type="button" id="footerKeys">Горячие клавиши</button><span>MP4 · WEBM · MOV · SRT · VTT</span></div>
+    <div class="footer-left"><span>CLV PLAYER</span><span class="footer-dot"></span><span>YouTube Search Edition</span><span class="footer-dot"></span><span>Без рекламы и регистрации</span></div>
+    <div class="footer-mid"><button class="footer-a" type="button" data-open-file>Открыть файл</button><button class="footer-a" type="button" id="footerKeys">Горячие клавиши</button><span>YouTube · RuTube · VK · MP4 · SRT</span></div>
     <div class="footer-right">сделано для внимательного просмотра <span>↗</span></div>
   </footer>
 </div>
@@ -1107,41 +1351,12 @@
     try { localStorage.setItem(key, String(value)); } catch (_) { /* private mode */ }
   };
 
-  const DEMO_TRACKS = [
-    {
-      id: "demo-nightfall", title: "Ночной город", alt: "Nightfall, 01",
-      fileName: "nightfall_city_4k.mp4", fileLabel: "nightfall_city_4k.mp4",
-      src: "https://videos.pexels.com/video-files/35079542/14860693_3840_2160_30fps.mp4",
-      poster: "https://images.pexels.com/videos/35079542/pexels-photo-35079542.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=720&w=1280",
-      author: "Altaf Shah", sourceName: "Pexels", duration: 14, quality: "4K", fps: "30 FPS", ratio: "16:9",
-      sourceUrl: "https://www.pexels.com/video/aerial-night-view-of-urban-street-35079542/",
-      metaLine: "Демо-ролик · Pexels", isLocal: false
-    },
-    {
-      id: "demo-santamonica", title: "Санта-Моника", alt: "After dark, 02",
-      fileName: "santa_monica_night_4k.mp4", fileLabel: "santa_monica_night_4k.mp4",
-      src: "https://videos.pexels.com/video-files/13569632/13569632-uhd_3840_2160_30fps.mp4",
-      poster: "https://images.pexels.com/videos/13569632/promenade-santa-monica-third-street-13569632.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=720&w=1280",
-      author: "Grind 4K videos", sourceName: "Pexels", duration: 37, quality: "4K", fps: "30 FPS", ratio: "16:9",
-      sourceUrl: "https://www.pexels.com/video/santa-monica-at-night-13569632/",
-      metaLine: "Демо-ролик · Pexels", isLocal: false
-    },
-    {
-      id: "demo-bridge", title: "Огни моста", alt: "Bridge lights, 03",
-      fileName: "bridge_lights_ueber_dem_fluss.mp4", fileLabel: "bridge_lights_ueber_dem_fluss.mp4",
-      src: "https://videos.pexels.com/video-files/35654715/15109282_3840_2160_30fps.mp4",
-      poster: "https://images.pexels.com/videos/35654715/bridge-at-night-cars-at-night-cinematic-night-city-lights-35654715.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=720&w=1280",
-      author: "Man Patel", sourceName: "Pexels", duration: 20, quality: "4K", fps: "30 FPS", ratio: "16:9",
-      sourceUrl: "https://www.pexels.com/video/aerial-view-of-vibrant-nighttime-cityscape-35654715/",
-      metaLine: "Демо-ролик · Pexels", isLocal: false
-    }
-  ];
-
-  const DEMO_SUBTITLES = [
-    { start: 0, end: 3.7, text: "Город просыпается в свете фар." },
-    { start: 4.2, end: 6.9, text: "Каждый вечер здесь — новая история." },
-    { start: 7.4, end: 10.1, text: "<i>CLV — смотрите без лишнего.</i>" },
-    { start: 10.6, end: 13.5, text: "Перетащите ваш .SRT или .VTT прямо в плеер." }
+  const YT_SEARCH_INSTANCES = [
+    { kind: "piped", base: "https://api.piped.private.coffee" },
+    { kind: "piped", base: "https://pipedapi.ducks.party" },
+    { kind: "piped", base: "https://piped-api.garudalinux.org" },
+    { kind: "invidious", base: "https://inv.nadeko.net" },
+    { kind: "invidious", base: "https://invidious.flokinet.to" }
   ];
 
   const LINK_PROVIDERS = {
@@ -1197,17 +1412,23 @@
     embedLayer: $("#embedLayer"), embedFrame: $("#videoEmbed"),
     embedBackBtn: $("#embedBackBtn"), embedFsBtn: $("#embedFsBtn"), embedFsIconUse: $("#embedFsIconUse"),
     backToVideoBtn: $("#backToVideoBtn"), externalFsBtn: $("#externalFsBtn"), externalOriginalBtn: $("#externalOriginalBtn"),
-    videoActions: $("#videoActions"), embedActions: $("#embedActions"), demoLinkBtn: $("#demoTrackBtn"),
+    videoActions: $("#videoActions"), embedActions: $("#embedActions"),
+    emptyState: $("#emptyState"), emptySearchForm: $("#emptySearchForm"), emptySearchInput: $("#emptySearchInput"),
+    emptyLinkBtn: $("#emptyLinkBtn"), emptyChips: $("#emptyChips"),
+    openSearchBtn: $("#openSearchBtn"),
+    sourcePanel: $("#sourcePanel"), searchView: $("#searchView"), linkView: $("#linkView"),
+    sourceBadge: $("#sourceBadge"), ytSearchForm: $("#ytSearchForm"), ytSearchInput: $("#ytSearchInput"),
+    ytSearchBtn: $("#ytSearchBtn"), ytResults: $("#ytResults"), ytHint: $("#ytHint"),
+    ytHintText: $("#ytHint span"), ytCount: $("#ytCount"), ytQuickChips: $("#ytQuickChips"),
     urlField: $("#urlField"), urlInput: $("#urlInput"), urlClearBtn: $("#urlClearBtn"),
     linkHint: $("#linkHint"), linkHintText: $("#linkHint span"), linkExamples: $("#linkExamples"),
-    linkForm: $("#linkForm"), linkPanel: $("#linkPanel"), subExternalNote: $("#subExternalNote"),
+    linkForm: $("#linkForm"), linkPanel: $("#sourcePanel"), subExternalNote: $("#subExternalNote"),
     metaIndex: $("#metaIndex"), metaTitle: $("#metaTitle"), metaLine: $("#metaLine"),
     sourceLink: $("#sourceLink"), settingsSource: $("#settingsSource"),
     subEmpty: $("#subEmpty"), subLoaded: $("#subLoaded"), subCount: $("#subCount"),
     subFileName: $("#subFileName"), subFileMeta: $("#subFileMeta"),
     uploadSubBtn: $("#uploadSubBtn"), replaceSubBtn: $("#replaceSubBtn"),
     removeSubBtn: $("#removeSubBtn"), downloadSubBtn: $("#downloadSubBtn"),
-    demoSubBtn: $("#demoSubBtn"),
     ccSwitch: $("#ccSwitch"), settingsCcSwitch: $("#settingsCcSwitch"),
     offsetValue: $("#offsetValue"), panelOffsetValue: $("#panelOffsetValue"), offsetPlus: $("#offsetPlus"),
     offsetMinus: $("#offsetMinus"), panelOffsetPlus: $("#panelOffsetPlus"), panelOffsetMinus: $("#panelOffsetMinus"),
@@ -1219,8 +1440,8 @@
 
   const storedVolume = parseFloat(storeGet("clv.volume", "0.85"));
   const state = {
-    tracks: DEMO_TRACKS.map((track) => ({ ...track })),
-    currentId: DEMO_TRACKS[0].id,
+    tracks: [],
+    currentId: null,
     speed: 1,
     loop: storeGet("clv.loop", "false") === "true",
     volume: Number.isFinite(storedVolume) ? clamp(storedVolume, 0, 1) : 0.85,
@@ -1238,9 +1459,10 @@
     lastErrorSource: "",
     lastFocused: null,
     subtitleFrame: null,
-    mode: "video",
+    mode: "empty",
     embed: null,
-    linkUrl: ""
+    linkUrl: "",
+    search: { query: "", results: [], status: "idle", error: "", controller: null }
   };
 
   function currentTrack() {
@@ -1312,32 +1534,90 @@
 
     els.videoTitle.textContent = track.title;
     els.videoAlt.textContent = track.alt || "";
-    els.nowIndex.textContent = track.isLocal ? "Локальное видео" : "Демо-ролик";
-    els.metaIndex.textContent = track.isLocal ? "FILE" : "DEMO";
+    els.nowIndex.textContent = "Локальное видео";
+    els.metaIndex.textContent = "FILE";
     els.stageDuration.hidden = false;
     els.stageCcBadge.hidden = false;
-    els.qualityChip.textContent = track.quality || (track.isLocal ? "LOCAL" : "VIDEO");
-    els.stageQuality.textContent = track.quality || (track.isLocal ? "LOCAL" : "VIDEO");
+    els.stageQuality.hidden = false;
+    els.qualityChip.textContent = track.quality || "LOCAL";
+    els.stageQuality.textContent = track.quality || "LOCAL";
     els.fpsChip.innerHTML = `<span class="tiny-dot"></span>${escapeHTML(track.fps || "—")}`;
     els.ratioChip.textContent = track.ratio || "—";
     els.fileLabel.textContent = track.fileLabel || track.fileName || "video.mp4";
     els.fileLabel.title = track.fileName || track.title;
     els.stageDuration.textContent = durationLabel(track);
     els.durationTime.textContent = durationLabel(track);
-    els.metaTitle.textContent = track.author || (track.isLocal ? "Ваш файл" : "CLV");
-    els.metaLine.textContent = track.metaLine || (track.isLocal ? "Локальный файл" : "Демо-ролик · Pexels");
-    els.settingsSource.textContent = track.isLocal ? "локальный файл" : (track.sourceName || "Pexels / демо");
-
+    els.metaTitle.textContent = track.author || "Ваш файл";
+    els.metaLine.textContent = track.metaLine || "Локальный файл";
+    els.settingsSource.textContent = "локальный файл";
+    els.sourceLink.hidden = true;
+    els.sourceLink.removeAttribute("href");
     const separator = $(".meta-line .sep");
-    if (track.sourceUrl) {
-      els.sourceLink.style.display = "";
-      if (separator) separator.style.display = "";
-      els.sourceLink.textContent = "источник";
-      els.sourceLink.href = track.sourceUrl;
+    if (separator) separator.style.display = "none";
+  }
+
+  function showEmptyState() {
+    state.mode = "empty";
+    state.embed = null;
+    state.currentId = null;
+    window.clearTimeout(state.hideTimer);
+    stopSubtitleSync();
+    try { els.video.pause(); } catch (_) { /* noop */ }
+    els.video.removeAttribute("src");
+    els.video.removeAttribute("poster");
+    try { els.video.load(); } catch (_) { /* noop */ }
+    try {
+      if (els.embedFrame.getAttribute("src") && els.embedFrame.getAttribute("src") !== "about:blank") {
+        els.embedFrame.src = "about:blank";
+      }
+    } catch (_) { /* noop */ }
+    els.stage.classList.remove("embed-active", "is-paused", "controls-hidden", "is-buffering");
+    els.stage.classList.add("is-empty");
+    els.embedBackBtn.hidden = true;
+    els.embedFsBtn.hidden = true;
+    els.videoActions.hidden = false;
+    els.embedActions.hidden = true;
+    els.subExternalNote.hidden = true;
+    els.stageQuality.hidden = true;
+    els.stageCcBadge.hidden = true;
+    els.stageDuration.hidden = true;
+    els.sourceLink.hidden = true;
+    const separator = $(".meta-line .sep");
+    if (separator) separator.style.display = "none";
+    els.videoTitle.textContent = "Что смотрим?";
+    els.videoAlt.textContent = "YouTube · RuTube · VK";
+    els.nowIndex.textContent = "Источник не выбран";
+    els.qualityChip.textContent = "—";
+    els.fpsChip.innerHTML = `<span class="tiny-dot"></span>—`;
+    els.ratioChip.textContent = "Без источника";
+    els.metaIndex.textContent = "—";
+    els.metaTitle.textContent = "CLV Player";
+    els.metaLine.textContent = "YouTube · RuTube · VK Видео";
+    els.currentTime.textContent = "00:00";
+    els.durationTime.textContent = "00:00";
+    els.timelinePlayed.style.width = "0%";
+    els.timelineThumb.style.left = "0%";
+    els.timelineBuffered.style.width = "0%";
+    els.subtitlesOverlay.innerHTML = "";
+    updateSubtitleUI();
+    updateMediaSession(null);
+  }
+
+  function goToSourceTab(tabName, focus = false) {
+    const isSearch = tabName !== "link";
+    $$("[data-source-tab]").forEach((button) => {
+      const active = (button.dataset.sourceTab === "search") === isSearch;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+    els.searchView.hidden = !isSearch;
+    els.linkView.hidden = isSearch;
+    els.sourceBadge.textContent = isSearch ? "YouTube" : "3 площадки";
+    if (focus) {
+      if (isSearch) els.ytSearchInput.focus({ preventScroll: true });
+      else els.urlInput.focus({ preventScroll: true });
     } else {
-      els.sourceLink.style.display = "none";
-      if (separator) separator.style.display = "none";
-      els.sourceLink.removeAttribute("href");
+      els.sourcePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
 
@@ -1473,8 +1753,226 @@
     return { error: "Пока поддерживаются YouTube, RuTube и VK Видео" };
   }
 
+  function formatSearchDuration(seconds) {
+    const total = Math.max(0, Math.round(Number(seconds) || 0));
+    if (total <= 0) return "LIVE";
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+    return hours ? `${hours}:${pad2(minutes)}:${pad2(secs)}` : `${minutes}:${pad2(secs)}`;
+  }
+
+  function formatViews(value) {
+    const count = Number(value);
+    if (!Number.isFinite(count) || count <= 0) return "";
+    if (count >= 1000000000) return `${(count / 1000000000).toFixed(1).replace(".", ",")} млрд просмотров`;
+    if (count >= 1000000) return `${(count / 1000000).toFixed(1).replace(".", ",")} млн просмотров`;
+    if (count >= 1000) return `${Math.round(count / 1000)} тыс. просмотров`;
+    return `${count} просмотров`;
+  }
+
+  function localizeDate(value) {
+    if (!value) return "";
+    return String(value)
+      .replace(/^Streamed\s+/i, "Трансляция · ")
+      .replace(/^Premiered\s+/i, "Премьера · ")
+      .replace(/(\d+)\s+years?\s+ago/i, "$1 г. назад")
+      .replace(/(\d+)\s+months?\s+ago/i, "$1 мес. назад")
+      .replace(/(\d+)\s+weeks?\s+ago/i, "$1 нед. назад")
+      .replace(/(\d+)\s+days?\s+ago/i, "$1 дн. назад")
+      .replace(/(\d+)\s+hours?\s+ago/i, "$1 ч. назад")
+      .replace(/(\d+)\s+minutes?\s+ago/i, "$1 мин. назад");
+  }
+
+  function normalizeSearchResults(kind, payload) {
+    const items = kind === "piped"
+      ? (Array.isArray(payload?.items) ? payload.items : [])
+      : (Array.isArray(payload) ? payload : []);
+    const seen = new Set();
+    const results = [];
+    items.forEach((item) => {
+      if (kind === "piped" && item.type !== "stream") return;
+      if (kind === "invidious" && item.type && item.type !== "video") return;
+      let id = "";
+      if (kind === "piped" && item.url) {
+        const match = String(item.url).match(/[?&]v=([A-Za-z0-9_-]{11})/);
+        id = match ? match[1] : "";
+      } else {
+        id = item.videoId || "";
+      }
+      if (!/^[A-Za-z0-9_-]{11}$/.test(id) || seen.has(id)) return;
+      seen.add(id);
+      const title = String(item.title || "Без названия").trim();
+      if (!title) return;
+      const duration = kind === "piped" ? Number(item.duration) : Number(item.lengthSeconds);
+      results.push({
+        id,
+        title,
+        author: String(item.uploaderName || item.author || "YouTube").trim(),
+        duration: Number.isFinite(duration) && duration > 0 ? duration : 0,
+        views: Number(kind === "piped" ? item.views : item.viewCount) || 0,
+        uploaded: localizeDate(kind === "piped" ? item.uploadedDate : item.publishedText),
+        verified: Boolean(item.uploaderVerified || item.authorVerified)
+      });
+    });
+    return results.slice(0, 14);
+  }
+
+  function renderSearchStatus(title, description, kind = "idle", retry = false) {
+    const icon = kind === "error" ? "i-link" : "i-search";
+    els.ytResults.innerHTML = `
+      <div class="yt-status">
+        <div class="yt-status-icon"><svg class="icon-sm" aria-hidden="true"><use href="#${icon}"></use></svg></div>
+        <strong>${escapeHTML(title)}</strong>
+        <p>${escapeHTML(description)}</p>
+        ${retry ? '<button class="yt-retry" type="button" data-yt-retry>Повторить поиск</button>' : ""}
+        ${kind === "error" ? '<button class="yt-retry" type="button" data-source-tab="link" style="margin-left:4px">Вставить ссылку</button>' : ""}
+      </div>`;
+  }
+
+  function renderSearchSkeletons() {
+    els.ytResults.innerHTML = Array.from({ length: 4 }).map(() => `
+      <div class="yt-skeleton" aria-hidden="true">
+        <div class="yt-skeleton-thumb"></div>
+        <div class="yt-skeleton-lines"><i></i><i></i><i></i></div>
+      </div>`).join("");
+  }
+
+  function renderSearchResults() {
+    const { results, status } = state.search;
+    if (status === "loading") {
+      renderSearchSkeletons();
+      return;
+    }
+    if (status === "error") {
+      renderSearchStatus("Поиск временно недоступен", state.search.error || "Не удалось получить результаты YouTube. Попробуйте ещё раз или вставьте прямую ссылку.", "error", true);
+      return;
+    }
+    if (status === "empty") {
+      renderSearchStatus("Ничего не найдено", "Попробуйте изменить запрос — например, добавить название канала или качество.", "empty", true);
+      return;
+    }
+    if (status === "idle" || !results.length) {
+      renderSearchStatus("Найдите видео на YouTube", "Введите запрос выше. Покажем обложки, авторов и длительность — выбирайте и смотрите.");
+      return;
+    }
+    els.ytResults.innerHTML = results.map((result, index) => `
+      <button class="yt-result" type="button" data-result-index="${index}" aria-label="Смотреть: ${escapeHTML(result.title)}">
+        <span class="yt-thumb">
+          <img src="https://i.ytimg.com/vi/${encodeURIComponent(result.id)}/mqdefault.jpg" alt="" loading="lazy" decoding="async">
+          <span class="yt-thumb-play"><svg aria-hidden="true"><use href="#i-play"></use></svg></span>
+          <span class="yt-thumb-duration">${result.duration ? formatSearchDuration(result.duration) : "LIVE"}</span>
+        </span>
+        <span class="yt-copy">
+          <span class="yt-title">${escapeHTML(result.title)}</span>
+          <span class="yt-author">${escapeHTML(result.author)}${result.verified ? '<span class="verified"><svg aria-hidden="true"><use href="#i-check"></use></svg></span>' : ""}</span>
+          <span class="yt-stats">${escapeHTML([formatViews(result.views), result.uploaded].filter(Boolean).join(" · ") || "YouTube")}</span>
+        </span>
+      </button>`).join("");
+  }
+
+  function setSearchHint(message, kind = "") {
+    if (!els.ytHint) return;
+    els.ytHint.classList.remove("ok", "error");
+    if (kind) els.ytHint.classList.add(kind);
+    els.ytHintText.textContent = message;
+  }
+
+  function cancelSearch() {
+    if (state.search.controller) {
+      try { state.search.controller.abort(); } catch (_) { /* noop */ }
+      state.search.controller = null;
+    }
+  }
+
+  async function fetchYoutubeSearch(query) {
+    cancelSearch();
+    const controller = new AbortController();
+    state.search.controller = controller;
+    const timer = window.setTimeout(() => controller.abort(), 9000);
+    const attempts = YT_SEARCH_INSTANCES.map(async (instance) => {
+      const endpoint = instance.kind === "piped"
+        ? `${instance.base}/search?q=${encodeURIComponent(query)}&filter=videos`
+        : `${instance.base}/api/v1/search?q=${encodeURIComponent(query)}&type=video`;
+      const response = await fetch(endpoint, { signal: controller.signal, headers: { Accept: "application/json" }, cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      const results = normalizeSearchResults(instance.kind, payload);
+      if (!results.length) throw new Error("Пустой ответ");
+      return results;
+    });
+    try {
+      return await Promise.any(attempts);
+    } finally {
+      window.clearTimeout(timer);
+      if (state.search.controller === controller) state.search.controller = null;
+      if (!controller.signal.aborted) {
+        try { controller.abort(); } catch (_) { /* noop */ }
+      }
+    }
+  }
+
+  async function runYoutubeSearch(query, options = {}) {
+    const text = String(query || "").trim();
+    if (!text) {
+      setSearchHint("Введите поисковый запрос", "error");
+      els.ytSearchInput.focus({ preventScroll: true });
+      return;
+    }
+    els.ytSearchInput.value = text;
+    els.emptySearchInput.value = text;
+    state.search.query = text;
+    state.search.status = "loading";
+    state.search.results = [];
+    setSearchHint(`Ищем «${text}» на YouTube…`);
+    els.ytCount.textContent = "поиск…";
+    els.ytSearchBtn.disabled = true;
+    renderSearchResults();
+    try {
+      const results = await fetchYoutubeSearch(text);
+      state.search.results = results;
+      state.search.status = results.length ? "ready" : "empty";
+      state.search.error = "";
+      els.ytCount.textContent = results.length ? `${results.length} видео` : "0 видео";
+      setSearchHint(results.length ? `Найдено: ${results.length}. Выберите видео, чтобы смотреть` : "По этому запросу ничего не нашлось", results.length ? "ok" : "error");
+      renderSearchResults();
+      if (!options.silent) showToast(`YouTube: найдено ${results.length} видео`);
+    } catch (_) {
+      state.search.results = [];
+      state.search.status = "error";
+      state.search.error = "Открытый API не ответил. Попробуйте ещё раз или вставьте прямую ссылку на видео.";
+      els.ytCount.textContent = "нет связи";
+      setSearchHint("Поиск не ответил — вставьте ссылку вручную", "error");
+      renderSearchResults();
+    } finally {
+      els.ytSearchBtn.disabled = false;
+    }
+  }
+
+  function playSearchResult(index) {
+    const result = state.search.results[index];
+    if (!result) return;
+    const watchUrl = `https://www.youtube.com/watch?v=${result.id}`;
+    const source = parseVideoLink(watchUrl);
+    if (source.error) {
+      showToast(source.error, true);
+      return;
+    }
+    source.title = result.title;
+    source.author = result.author;
+    loadEmbedSource(source, watchUrl);
+    els.urlInput.value = watchUrl;
+    els.urlClearBtn.hidden = false;
+    setLinkHint("YouTube · ссылка распознана", "ok");
+    if (window.innerWidth <= 1020) els.stage.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   function updateMediaSession(track) {
-    if (!("mediaSession" in navigator) || !track) return;
+    if (!("mediaSession" in navigator)) return;
+    if (!track) {
+      try { navigator.mediaSession.metadata = null; } catch (_) { /* optional */ }
+      return;
+    }
     try {
       const artwork = track.poster ? [{ src: track.poster, sizes: "1280x720", type: "image/jpeg" }] : [];
       navigator.mediaSession.metadata = new MediaMetadata({
@@ -1503,7 +2001,7 @@
     state.mode = "video";
     state.embed = null;
     window.clearTimeout(state.hideTimer);
-    els.stage.classList.remove("embed-active", "is-buffering");
+    els.stage.classList.remove("embed-active", "is-buffering", "is-empty");
     try {
       if (els.embedFrame.getAttribute("src") && els.embedFrame.getAttribute("src") !== "about:blank") {
         els.embedFrame.src = "about:blank";
@@ -1523,6 +2021,7 @@
     if (!track) return;
     setVideoModeUI();
     state.currentId = track.id;
+    if (!state.tracks.some((item) => item.id === track.id)) state.tracks.push(track);
     state.activeCueKey = "__track__";
     state.lastErrorSource = "";
     try { els.video.pause(); } catch (_) { /* noop */ }
@@ -1551,7 +2050,7 @@
     window.clearTimeout(state.hideTimer);
     stopSubtitleSync();
     try { els.video.pause(); } catch (_) { /* noop */ }
-    els.stage.classList.remove("is-paused", "controls-hidden");
+    els.stage.classList.remove("is-paused", "controls-hidden", "is-empty");
     els.stage.classList.add("embed-active", "is-buffering");
     els.embedFrame.title = `${source.providerName}: ${source.title}`;
     els.embedFrame.src = source.embedUrl;
@@ -1598,23 +2097,22 @@
   function returnToVideo(autoplay = false) {
     if (state.mode !== "embed") return;
     const track = currentTrack();
+    if (!track) {
+      showEmptyState();
+      showToast("Источник закрыт. Выберите новое видео");
+      return;
+    }
     setVideoModeUI();
     refreshCurrentUI();
     updateTimeline();
     renderActiveSubtitles(true);
-    if (track) updateMediaSession(track);
+    updateMediaSession(track);
     updatePlayUI();
-    if (autoplay && track) {
+    if (autoplay) {
       const promise = els.video.play();
       if (promise && typeof promise.catch === "function") promise.catch(() => updatePlayUI());
     }
-    showToast(track && track.isLocal ? "Возврат к локальному видео" : "Возврат к демо-ролику");
-  }
-
-  function loadDemoTrack() {
-    const demo = state.tracks.find((track) => track.id === "demo-nightfall") || DEMO_TRACKS[0];
-    loadTrack(demo, true);
-    showToast("Открыт демо-ролик");
+    showToast("Возврат к локальному видео");
   }
 
   function applyMediaStateToVideo() {
@@ -1667,7 +2165,7 @@
   }
 
   function togglePlayback() {
-    if (state.mode === "embed") return;
+    if (state.mode !== "video") return;
     if (els.video.paused || els.video.ended) {
       if (els.video.ended) els.video.currentTime = 0;
       const promise = els.video.play();
@@ -1680,7 +2178,7 @@
   }
 
   function seekBy(seconds) {
-    if (state.mode === "embed" || !Number.isFinite(els.video.duration)) return;
+    if (state.mode !== "video" || !Number.isFinite(els.video.duration)) return;
     els.video.currentTime = clamp(els.video.currentTime + seconds, 0, els.video.duration);
     updateTimeline();
     renderActiveSubtitles(true);
@@ -2321,6 +2819,51 @@
   }
 
   /* ——— events ——— */
+  els.ytSearchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    runYoutubeSearch(els.ytSearchInput.value);
+  });
+  els.emptySearchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const query = els.emptySearchInput.value.trim();
+    goToSourceTab("search");
+    runYoutubeSearch(query);
+    if (query) {
+      window.setTimeout(() => els.ytSearchInput.focus({ preventScroll: true }), 120);
+    }
+  });
+  els.ytResults.addEventListener("click", (event) => {
+    const result = event.target.closest("[data-result-index]");
+    if (result) {
+      playSearchResult(Number(result.dataset.resultIndex));
+      return;
+    }
+    if (event.target.closest("[data-yt-retry]")) runYoutubeSearch(state.search.query || els.ytSearchInput.value);
+  });
+  const activateSearchChip = (event) => {
+    const chip = event.target.closest("[data-search-chip]");
+    if (!chip) return;
+    els.ytSearchInput.value = chip.dataset.searchChip;
+    els.emptySearchInput.value = chip.dataset.searchChip;
+    runYoutubeSearch(chip.dataset.searchChip);
+    if (window.innerWidth <= 1020) els.sourcePanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  els.ytQuickChips.addEventListener("click", activateSearchChip);
+  els.emptyChips.addEventListener("click", activateSearchChip);
+  els.openSearchBtn.addEventListener("click", () => {
+    goToSourceTab("search", true);
+    els.sourcePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  els.emptyLinkBtn.addEventListener("click", () => goToSourceTab("link", true));
+  document.addEventListener("click", (event) => {
+    const tab = event.target.closest("[data-source-tab]");
+    if (tab) {
+      goToSourceTab(tab.dataset.sourceTab, false);
+      return;
+    }
+    if (event.target.closest("[data-open-file]")) openVideoPicker();
+  });
+
   els.linkForm.addEventListener("submit", submitLinkForm);
   els.urlInput.addEventListener("input", inspectLinkInput);
   els.urlClearBtn.addEventListener("click", () => {
@@ -2341,7 +2884,6 @@
   els.embedFsBtn.addEventListener("click", toggleFullscreen);
   els.externalFsBtn.addEventListener("click", toggleFullscreen);
   els.externalOriginalBtn.addEventListener("click", openEmbeddedOriginal);
-  els.demoLinkBtn.addEventListener("click", loadDemoTrack);
   els.embedFrame.addEventListener("load", () => {
     if (state.mode === "embed") els.stage.classList.remove("is-buffering");
   });
@@ -2357,7 +2899,8 @@
     toggleFullscreen();
   });
   els.stage.addEventListener("click", (event) => {
-    if (event.target.closest("button, input, .controls, .settings-pop, .stage-top, .drop-overlay, .sub-overlay")) return;
+    if (state.mode !== "video") return;
+    if (event.target.closest("button, input, form, .controls, .settings-pop, .stage-top, .drop-overlay, .sub-overlay")) return;
     if (event.target === els.video) return;
     togglePlayback();
   });
@@ -2416,12 +2959,6 @@
   els.replaceSubBtn.addEventListener("click", openSubtitlePicker);
   els.removeSubBtn.addEventListener("click", removeSubtitles);
   els.downloadSubBtn.addEventListener("click", downloadSubtitles);
-  els.demoSubBtn.addEventListener("click", () => {
-    applySubtitleSource(
-      DEMO_SUBTITLES.map((cue, index) => `${index + 1}\n${formatVttTime(cue.start)} --> ${formatVttTime(cue.end)}\n${cue.text}`).join("\n\n"),
-      "clv_demo_ru.vtt", true
-    );
-  });
 
   els.settingsBtn.addEventListener("click", (event) => { event.stopPropagation(); toggleSettings(); });
   els.settingsMenu.addEventListener("click", (event) => event.stopPropagation());
@@ -2453,19 +2990,7 @@
     if (file) loadSubtitleFile(file);
     els.subtitleInput.value = "";
   });
-  ["openHeaderBtn", "addFileBtn", "playlistAddBtn", "footerOpen"].forEach((id) => {
-    const button = document.getElementById(id);
-    if (button) button.addEventListener("click", openVideoPicker);
-  });
-
-  els.playlist.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-track-id]");
-    if (!button) return;
-    const track = state.tracks.find((item) => item.id === button.dataset.trackId);
-    if (!track) return;
-    if (track.id === state.currentId) togglePlayback();
-    else loadTrack(track, true);
-  });
+  $("#openHeaderBtn").addEventListener("click", openVideoPicker);
 
   els.stage.addEventListener("dragenter", (event) => {
     if (!hasFilePayload(event)) return;
@@ -2504,9 +3029,9 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
     showControls(false);
   });
-  $("#navPlaylist").addEventListener("click", () => {
-    els.sidePanel.scrollIntoView({ behavior: "smooth", block: "center" });
-    window.setTimeout(() => els.playlist.querySelector("button")?.focus({ preventScroll: true }), 500);
+  $("#navLinks").addEventListener("click", () => {
+    goToSourceTab("link", true);
+    els.sourcePanel.scrollIntoView({ behavior: "smooth", block: "center" });
   });
   $("#navKeys").addEventListener("click", openKeysModal);
   $("#openKeysBtn").addEventListener("click", openKeysModal);
@@ -2601,19 +3126,22 @@
   });
 
   /* ——— init ——— */
-  renderPlaylist();
+  renderLinkExamples();
+  renderSearchStatus("Найдите видео на YouTube", "Введите запрос выше. Покажем обложки, авторов и длительность — выбирайте и смотрите.");
   applyMediaStateToVideo();
   setVolume(state.volume, false);
   setPlaybackRate(1, false);
   setLoop(state.loop, false);
   applySubtitleSize(state.subSize, false);
-  updateSubtitleUI();
-  updateTimeline();
+  showEmptyState();
   setupMediaSession();
   if (!document.pictureInPictureEnabled) els.pipBtn.hidden = true;
-  loadTrack(currentTrack(), false);
   updateVolumeUI();
   updateSubtitleOffsetUI();
+  els.ytSearchInput.value = "4K природа";
+  window.setTimeout(() => {
+    if (state.search.status === "idle") runYoutubeSearch("4K природа", { silent: true });
+  }, 650);
 })();
 </script>
 </body>
