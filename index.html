@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
 <style>
   :root{
     --bg:#090909;
@@ -303,6 +304,22 @@
   .offset-val{min-width:36px;text-align:center;font-family:var(--mono);font-size:8.5px;color:#ddd}
   .source-note{font-size:8.5px;line-height:1.55;color:var(--faint);padding-top:9px;border-top:1px solid rgba(255,255,255,.07);margin-top:1px}
   .source-note b{color:var(--muted);font-weight:450}
+  .direct-status{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:7.5px;color:#d3a598;letter-spacing:.02em}
+  .direct-status i{width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px rgba(255,92,53,.1);flex:none}
+  .direct-fallback-link{
+    appearance:none;width:100%;height:27px;margin-top:9px;border:1px solid rgba(255,255,255,.1);border-radius:5px;
+    background:rgba(255,255,255,.03);color:#8d8d93;font-size:8px;cursor:pointer;transition:.15s;
+  }
+  .direct-fallback-link:hover{color:#ddd;border-color:rgba(255,255,255,.22)}
+  .stage-direct-badge{position:absolute;top:0;right:0;z-index:2}
+  .direct-loading-note{
+    position:absolute;left:50%;top:50%;z-index:7;transform:translate(-50%,-50%);
+    display:none;flex-direction:column;align-items:center;gap:7px;text-align:center;pointer-events:none;
+  }
+  .player-stage.direct-loading .direct-loading-note{display:flex}
+  .player-stage.direct-loading .center-play{display:none}
+  .direct-loading-note strong{font-size:10.5px;font-weight:450;color:#e8e4dc;background:rgba(8,8,9,.72);padding:5px 9px;border-radius:4px;backdrop-filter:blur(8px)}
+  .direct-loading-note span{font-family:var(--mono);font-size:7px;letter-spacing:.06em;color:#9a948d;background:rgba(8,8,9,.62);padding:3px 6px;border-radius:3px}
 
   /* ——— under player ——— */
   .underbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 2px 0;min-height:46px}
@@ -667,40 +684,7 @@
   @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
   .yt-provider-note{display:flex;align-items:center;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.065);font-family:var(--mono);font-size:6.8px;line-height:1.5;color:#5b5b61}
   .yt-provider-note .dot{width:3px;height:3px;border-radius:50%;background:#ff5c35;flex:none;box-shadow:0 0 0 2px rgba(255,92,53,.09)}
-  .search-providers{display:flex;gap:3px;padding:3px;margin-bottom:7px;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:#0a0a0b}
-  .search-provider{
-    appearance:none;flex:1;height:26px;display:flex;align-items:center;justify-content:center;gap:5px;
-    border:0;border-radius:5px;background:transparent;color:#77777d;font-size:9px;cursor:pointer;transition:.15s;padding:0;
-  }
-  .search-provider:hover{color:#e3dfd8}
-  .search-provider.active{color:#f5f1ea;background:rgba(255,255,255,.085);box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
-  .search-provider .provider-icon{width:13px;height:13px;border-radius:3px;font-size:4.5px}
-  .search-provider .provider-icon svg{width:6px;height:6px}
-  .search-provider.active .pi-youtube{color:#ff8b96}
-  .search-provider.active .pi-vk{color:#a8c8ff}
-  .vk-tools{margin-top:7px;padding:7px;border:1px solid rgba(76,139,245,.16);border-radius:6px;background:rgba(76,139,245,.045)}
-  .vk-token-row{display:flex;gap:4px}
-  .vk-token{
-    flex:1;min-width:0;height:25px;border:1px solid rgba(255,255,255,.12);border-radius:4px;
-    background:#09090a;color:#d6d3ce;font-family:var(--mono);font-size:7.5px;padding:0 7px;outline:0;
-  }
-  .vk-token:focus{border-color:rgba(76,139,245,.55)}
-  .vk-token::placeholder{color:#5c5c63;font-family:var(--sans)}
-  .vk-token-save{
-    appearance:none;flex:none;height:25px;padding:0 8px;border:1px solid rgba(76,139,245,.3);border-radius:4px;
-    background:rgba(76,139,245,.13);color:#bcd4ff;font-size:8px;cursor:pointer;transition:.15s;
-  }
-  .vk-token-save:hover{background:rgba(76,139,245,.22);color:#fff}
-  .vk-tools-note{margin:5px 0 0;font-size:7px;line-height:1.5;color:#7d818c}
-  .vk-tools-note b{color:#a9b4c9;font-weight:450}
-  .vk-tool-links{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
-  .vk-tool-link{
-    appearance:none;border:0;background:transparent;padding:0;color:#98a6bc;font-size:7px;cursor:pointer;
-    text-decoration:underline;text-underline-offset:2px;transition:.15s;
-  }
-  .vk-tool-link:hover{color:#cfe0ff}
-  .yt-thumb.vk-thumb-placeholder{display:grid;place-items:center;background:linear-gradient(135deg,#1c2840,#10151f)}
-  .yt-thumb.vk-thumb-placeholder span{font-family:var(--mono);font-size:9px;color:#8fa8cf;letter-spacing:.06em}
+
 
   /* ——— empty player ——— */
   .empty-state{
@@ -1039,7 +1023,7 @@
             <div class="empty-inner">
               <div class="empty-eyebrow"><i></i>Ничего не воспроизводится</div>
               <h2 class="empty-title">Что смотрим?</h2>
-              <p class="empty-sub">Найдите видео на YouTube или вставьте ссылку с RuTube / VK Видео. Площадка определится сама.</p>
+              <p class="empty-sub">Найдите видео на YouTube — воспроизведём напрямую в нашем плеере. Или вставьте ссылку RuTube / VK.</p>
               <form class="empty-search" id="emptySearchForm" role="search">
                 <svg class="search-symbol" aria-hidden="true"><use href="#i-search"></use></svg>
                 <input id="emptySearchInput" type="search" placeholder="Найти видео на YouTube…" aria-label="Поиск видео на YouTube" autocomplete="off">
@@ -1068,6 +1052,10 @@
             <iframe id="videoEmbed" title="Встроенный видеоплеер" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write; screen-wake-lock" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
           </div>
           <span class="buffering" aria-hidden="true"></span>
+          <div class="direct-loading-note" id="directLoadingNote">
+            <strong id="directLoadingTitle">Загружаем прямой поток…</strong>
+            <span id="directLoadingSub">Piped API → video + audio</span>
+          </div>
 
           <div class="stage-top" id="stageTop">
             <div class="file-label" title="Текущий источник"><i></i><span id="fileLabel">источник не выбран</span></div>
@@ -1145,6 +1133,16 @@
               <span class="settings-title"><i></i>Настройки</span>
               <span class="settings-sub">CLV / 1.0</span>
             </div>
+            <div class="setting-group" id="directOptionsGroup" hidden>
+              <div class="setting-row">
+                <span class="setting-label">Прямой поток</span>
+                <span class="direct-status"><i></i><span id="directQualityStatus">Piped</span></span>
+              </div>
+              <div class="segmented" id="qualityOptions" style="flex-wrap:wrap"></div>
+              <div class="setting-row" style="margin-top:9px"><span class="setting-label">Аудио</span><span class="setting-value" id="directAudioStatus">—</span></div>
+              <div class="setting-row" style="margin-top:6px"><span class="setting-label">Поток</span><span class="setting-value" id="directStreamStatus">—</span></div>
+              <button class="direct-fallback-link" type="button" id="forceEmbedBtn">Открыть встроенный плеер (резерв)</button>
+            </div>
             <div class="setting-group">
               <div class="setting-row"><span class="setting-label">Скорость воспроизведения</span><span class="setting-value" id="speedValue">1×</span></div>
               <div class="segmented" id="speedOptions">
@@ -1196,11 +1194,14 @@
             </div>
           </div>
           <div class="under-right" id="videoActions">
-            <span class="privacy-mini"><svg class="icon-sm"><use href="#i-lock"></use></svg>Локальное воспроизведение</span>
+            <span class="privacy-mini"><svg class="icon-sm"><use href="#i-lock"></use></svg><span id="playbackPrivacy">Прямой поток</span></span>
             <div class="quick-keys"><span>пауза</span><kbd>space</kbd><span>фулскрин</span><kbd>F</kbd></div>
           </div>
           <div class="under-right embed-actions" id="embedActions" hidden>
-            <span class="embed-source-note"><i></i>Плеер площадки</span>
+            <span class="embed-source-note"><i></i>Резервный плеер площадки</span>
+            <button class="under-action" type="button" id="retryDirectBtn" hidden>
+              <svg class="icon-sm" aria-hidden="true"><use href="#i-play"></use></svg>Прямой поток
+            </button>
             <button class="under-action" type="button" id="externalOriginalBtn">
               <svg class="icon-sm" aria-hidden="true"><use href="#i-external"></use></svg>Оригинал
             </button>
@@ -1231,14 +1232,6 @@
         </div>
 
         <div class="search-view" id="searchView" role="tabpanel">
-          <div class="search-providers" role="tablist" aria-label="Площадка поиска">
-            <button class="search-provider active" type="button" data-search-provider="youtube" role="tab" aria-selected="true">
-              <span class="provider-icon pi-youtube" aria-hidden="true"><svg><use href="#i-play"></use></svg></span>YouTube
-            </button>
-            <button class="search-provider" type="button" data-search-provider="vk" role="tab" aria-selected="false">
-              <span class="provider-icon pi-vk" aria-hidden="true">VK</span>VK Видео
-            </button>
-          </div>
           <form class="yt-search-form" id="ytSearchForm" role="search">
             <div class="yt-search-row">
               <div class="yt-field">
@@ -1257,20 +1250,9 @@
             <button class="quick-chip" type="button" data-search-chip="джаз">джаз</button>
           </div>
           <div class="yt-hint" id="ytHint" aria-live="polite"><i></i><span>Введите запрос — найдём видео на YouTube</span></div>
-          <div class="vk-tools" id="vkTools" hidden>
-            <div class="vk-token-row">
-              <input class="vk-token" id="vkTokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="access_token VK API — для живого поиска">
-              <button class="vk-token-save" type="button" id="vkTokenSave">ОК</button>
-            </div>
-            <p class="vk-tools-note">VK не отдаёт поиск без ключа. Вставьте <b>access_token</b> — поиск станет живым. Без ключа доступна подборка ниже.</p>
-            <div class="vk-tool-links">
-              <button class="vk-tool-link" type="button" id="vkOpenSearch">Открыть поиск во VK</button>
-              <button class="vk-tool-link" type="button" id="vkGetToken">Где взять токен</button>
-            </div>
-          </div>
           <div class="yt-results-head"><span id="searchResultsTitle">Результаты поиска</span><span id="ytCount">YouTube</span></div>
           <div class="yt-results" id="ytResults" aria-live="polite"></div>
-          <div class="yt-provider-note"><span class="dot"></span><span id="searchProviderNote">Поиск по открытому API · ролик открывается во встроенном плеере YouTube</span></div>
+          <div class="yt-provider-note"><span class="dot"></span><span id="searchProviderNote">Прямой поток через Piped API · видео и звук в нашем плеере</span></div>
         </div>
 
         <div class="link-view" id="linkView" role="tabpanel" hidden>
@@ -1352,7 +1334,7 @@
   </main>
 
   <footer class="footer">
-    <div class="footer-left"><span>CLV PLAYER</span><span class="footer-dot"></span><span>YouTube + VK Search</span><span class="footer-dot"></span><span>Без рекламы и регистрации</span></div>
+    <div class="footer-left"><span>CLV PLAYER</span><span class="footer-dot"></span><span>YouTube Search</span><span class="footer-dot"></span><span>Без рекламы и регистрации</span></div>
     <div class="footer-mid"><button class="footer-a" type="button" data-open-file>Открыть файл</button><button class="footer-a" type="button" id="footerKeys">Горячие клавиши</button><span>YouTube · RuTube · VK · MP4 · SRT</span></div>
     <div class="footer-right">сделано для внимательного просмотра <span>↗</span></div>
   </footer>
@@ -1412,19 +1394,25 @@
     { kind: "invidious", base: "https://invidious.flokinet.to" }
   ];
 
-  const VK_SEED = [
-    {
-      ownerId: -41152133, videoId: 456258806, hash: "7f016f047b5fa540",
-      title: "S42 (6 двигателей)", author: "SpaceX", duration: 72, views: 0, thumb: ""
-    },
-    {
-      ownerId: -66669811, videoId: 456242347, hash: "",
-      title: "Основные элементы Python. Интенсив по программированию", author: "Skillbox", duration: 7855, views: 0, thumb: ""
-    },
-    {
-      ownerId: -66669811, videoId: 456245198, hash: "",
-      title: "Презентация проектов GameBox: «Cozy Fantasy»", author: "Skillbox", duration: 160, views: 0, thumb: ""
-    }
+  const PIPED_STREAM_INSTANCES = [
+    "https://api.piped.private.coffee",
+    "https://pipedapi.ducks.party",
+    "https://piped-api.garudalinux.org",
+    "https://pipedapi.adminforge.de",
+    "https://pipedapi.drgns.space"
+  ];
+
+  const INVIDIOUS_STREAM_INSTANCES = [
+    "https://inv.nadeko.net",
+    "https://invidious.flokinet.to",
+    "https://invidious.private.coffee"
+  ];
+
+  const JSON_CORS_PROXIES = [
+    (url) => `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
+    (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+    (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+    (url) => `https://cors.eu.org/${url}`
   ];
 
   const LINK_PROVIDERS = {
@@ -1475,7 +1463,7 @@
     videoTitle: $("#videoTitle"), videoAlt: $("#videoAlt"), nowIndex: $("#nowIndex"),
     qualityChip: $("#qualityChip"), fpsChip: $("#fpsChip"), ratioChip: $("#ratioChip"),
     fileLabel: $("#fileLabel"), stageQuality: $("#stageQuality"), stageCcBadge: $("#stageCcBadge"),
-    stageDuration: $("#stageDuration"),
+    stageDuration: $("#stageDuration"), playbackPrivacy: $("#playbackPrivacy"),
     subtitlesOverlay: $("#subtitlesOverlay"),
     embedLayer: $("#embedLayer"), embedFrame: $("#videoEmbed"),
     embedBackBtn: $("#embedBackBtn"), embedFsBtn: $("#embedFsBtn"), embedFsIconUse: $("#embedFsIconUse"),
@@ -1488,9 +1476,11 @@
     sourceBadge: $("#sourceBadge"), ytSearchForm: $("#ytSearchForm"), ytSearchInput: $("#ytSearchInput"),
     ytSearchBtn: $("#ytSearchBtn"), ytResults: $("#ytResults"), ytHint: $("#ytHint"),
     ytHintText: $("#ytHint span"), ytCount: $("#ytCount"), ytQuickChips: $("#ytQuickChips"),
-    searchResultsTitle: $("#searchResultsTitle"), searchProviderNote: $("#searchProviderNote"),
-    vkTools: $("#vkTools"), vkTokenInput: $("#vkTokenInput"), vkTokenSave: $("#vkTokenSave"),
-    vkOpenSearch: $("#vkOpenSearch"), vkGetToken: $("#vkGetToken"),
+    directOptionsGroup: $("#directOptionsGroup"), qualityOptions: $("#qualityOptions"),
+    directQualityStatus: $("#directQualityStatus"), directAudioStatus: $("#directAudioStatus"),
+    directStreamStatus: $("#directStreamStatus"), forceEmbedBtn: $("#forceEmbedBtn"),
+    retryDirectBtn: $("#retryDirectBtn"), directLoadingNote: $("#directLoadingNote"),
+    directLoadingTitle: $("#directLoadingTitle"), directLoadingSub: $("#directLoadingSub"),
     urlField: $("#urlField"), urlInput: $("#urlInput"), urlClearBtn: $("#urlClearBtn"),
     linkHint: $("#linkHint"), linkHintText: $("#linkHint span"), linkExamples: $("#linkExamples"),
     linkForm: $("#linkForm"), linkPanel: $("#sourcePanel"), subExternalNote: $("#subExternalNote"),
@@ -1533,8 +1523,11 @@
     mode: "empty",
     embed: null,
     linkUrl: "",
-    search: { provider: "youtube", query: "", results: [], status: "idle", error: "", note: "", controller: null, requestId: 0 },
-    vkToken: (() => { try { return sessionStorage.getItem("clv.vkToken") || ""; } catch (_) { return ""; } })()
+    search: { query: "", results: [], status: "idle", error: "", controller: null, requestId: 0 },
+    direct: {
+      requestId: 0, source: null, model: null, candidates: [],
+      currentCandidate: null, audio: null, hls: null, loading: false
+    }
   };
 
   function currentTrack() {
@@ -1604,12 +1597,13 @@
     const track = currentTrack();
     if (!track) return;
 
+    const isDirect = Boolean(track.isYouTubeDirect);
     els.videoTitle.textContent = track.title;
     els.videoAlt.textContent = track.alt || "";
-    els.nowIndex.textContent = "Локальное видео";
-    els.metaIndex.textContent = "FILE";
+    els.nowIndex.textContent = isDirect ? "Прямой поток" : "Локальное видео";
+    els.metaIndex.textContent = isDirect ? "YT" : "FILE";
     els.stageDuration.hidden = false;
-    els.stageCcBadge.hidden = false;
+    els.stageCcBadge.hidden = !state.subs.cues.length;
     els.stageQuality.hidden = false;
     els.qualityChip.textContent = track.quality || "LOCAL";
     els.stageQuality.textContent = track.quality || "LOCAL";
@@ -1620,15 +1614,86 @@
     els.stageDuration.textContent = durationLabel(track);
     els.durationTime.textContent = durationLabel(track);
     els.metaTitle.textContent = track.author || "Ваш файл";
-    els.metaLine.textContent = track.metaLine || "Локальный файл";
-    els.settingsSource.textContent = "локальный файл";
-    els.sourceLink.hidden = true;
-    els.sourceLink.removeAttribute("href");
+    els.metaLine.textContent = track.metaLine || (isDirect ? "YouTube · прямой поток" : "Локальный файл");
+    els.settingsSource.textContent = isDirect ? "YouTube / Piped" : "локальный файл";
+    els.playbackPrivacy.textContent = isDirect ? "Прямой поток · Piped" : "Локальное видео";
     const separator = $(".meta-line .sep");
-    if (separator) separator.style.display = "none";
+    if (track.sourceUrl) {
+      els.sourceLink.hidden = false;
+      els.sourceLink.href = track.sourceUrl;
+      els.sourceLink.textContent = isDirect ? "YouTube" : "источник";
+      if (separator) separator.style.display = "";
+    } else {
+      els.sourceLink.hidden = true;
+      els.sourceLink.removeAttribute("href");
+      if (separator) separator.style.display = "none";
+    }
+  }
+
+  function cleanupDirectMedia() {
+    const direct = state.direct;
+    window.clearTimeout(direct.waitTimer);
+    direct.waitTimer = null;
+    if (direct.audio) {
+      direct.audio.onerror = null;
+      try {
+        direct.audio.pause();
+        direct.audio.removeAttribute("src");
+        direct.audio.load();
+      } catch (_) { /* audio is optional */ }
+      direct.audio = null;
+    }
+    if (direct.hls) {
+      try { direct.hls.destroy(); } catch (_) { /* noop */ }
+      direct.hls = null;
+    }
+  }
+
+  function endDirectSession() {
+    cleanupDirectMedia();
+    const direct = state.direct;
+    direct.loading = false;
+    direct.model = null;
+    direct.candidates = [];
+    direct.currentCandidate = null;
+    direct.source = null;
+    els.stage.classList.remove("direct-loading");
+    els.directOptionsGroup.hidden = true;
+    els.qualityOptions.innerHTML = "";
+    els.retryDirectBtn.hidden = true;
+  }
+
+  function applyDirectAudioState() {
+    const audio = state.direct.audio;
+    if (!audio) return;
+    audio.volume = els.video.volume;
+    audio.muted = els.video.muted;
+    audio.playbackRate = els.video.playbackRate;
+    if (!els.video.paused) {
+      audio.play().catch(() => { /* autoplay policy */ });
+      if (Math.abs(audio.currentTime - els.video.currentTime) > 0.3) {
+        audio.currentTime = els.video.currentTime;
+      }
+    } else {
+      audio.pause();
+    }
+  }
+
+  function syncDirectAudio(force = false) {
+    const audio = state.direct.audio;
+    if (!audio) return;
+    const delta = Math.abs(audio.currentTime - els.video.currentTime);
+    if (force || delta > 0.35 || (audio.paused && !els.video.paused && els.video.readyState >= 2)) {
+      try { audio.currentTime = els.video.currentTime; } catch (_) { /* metadata may not be ready */ }
+    }
+    if (els.video.paused) audio.pause();
+    else audio.play().catch(() => { /* autoplay policy */ });
   }
 
   function showEmptyState() {
+    state.direct.requestId += 1;
+    endDirectSession();
+    cleanupDirectMedia();
     state.mode = "empty";
     state.embed = null;
     state.currentId = null;
@@ -1643,8 +1708,9 @@
         els.embedFrame.src = "about:blank";
       }
     } catch (_) { /* noop */ }
-    els.stage.classList.remove("embed-active", "is-paused", "controls-hidden", "is-buffering");
+    els.stage.classList.remove("embed-active", "is-paused", "controls-hidden", "is-buffering", "direct-loading");
     els.stage.classList.add("is-empty");
+    els.retryDirectBtn.hidden = true;
     els.embedBackBtn.hidden = true;
     els.embedFsBtn.hidden = true;
     els.videoActions.hidden = false;
@@ -1666,6 +1732,7 @@
     els.metaTitle.textContent = "CLV Player";
     els.metaLine.textContent = "YouTube · RuTube · VK Видео";
     els.settingsSource.textContent = "не выбран";
+    els.playbackPrivacy.textContent = "Источник не выбран";
     els.currentTime.textContent = "00:00";
     els.durationTime.textContent = "00:00";
     els.timelinePlayed.style.width = "0%";
@@ -1931,24 +1998,18 @@
       return;
     }
     els.ytResults.innerHTML = results.map((result, index) => {
-      const thumbURL = result.provider === "vk"
-        ? (result.thumb || "")
-        : `https://i.ytimg.com/vi/${encodeURIComponent(result.id)}/mqdefault.jpg`;
-      const thumb = thumbURL
-        ? `<img src="${escapeHTML(thumbURL)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
-        : `<span class="vk-thumb-placeholder"><span>VK</span></span>`;
       const meta = [formatViews(result.views), result.uploaded].filter(Boolean).join(" · ");
       return `
       <button class="yt-result" type="button" data-result-index="${index}" aria-label="Смотреть: ${escapeHTML(result.title)}">
-        <span class="yt-thumb${thumbURL ? "" : " vk-thumb-placeholder"}">
-          ${thumb}
+        <span class="yt-thumb">
+          <img src="https://i.ytimg.com/vi/${encodeURIComponent(result.id)}/mqdefault.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
           <span class="yt-thumb-play"><svg aria-hidden="true"><use href="#i-play"></use></svg></span>
           <span class="yt-thumb-duration">${result.duration ? formatSearchDuration(result.duration) : "LIVE"}</span>
         </span>
         <span class="yt-copy">
           <span class="yt-title">${escapeHTML(result.title)}</span>
           <span class="yt-author">${escapeHTML(result.author)}${result.verified ? '<span class="verified"><svg aria-hidden="true"><use href="#i-check"></use></svg></span>' : ""}</span>
-          <span class="yt-stats">${escapeHTML(meta || (result.provider === "vk" ? "VK Видео" : "YouTube"))}</span>
+          <span class="yt-stats">${escapeHTML(meta || "YouTube")}</span>
         </span>
       </button>`;
     }).join("");
@@ -1966,92 +2027,6 @@
       try { state.search.controller.abort(); } catch (_) { /* noop */ }
       state.search.controller = null;
     }
-  }
-
-  function buildVkSource(item) {
-    const params = new URLSearchParams({ oid: String(item.ownerId), id: String(item.videoId), hd: "2" });
-    if (item.hash) params.set("hash", item.hash);
-    const ownerName = String(item.author || (Number(item.ownerId) < 0 ? "Сообщество VK" : "VK Видео")).trim();
-    return {
-      provider: "vk", providerName: "VK Видео", code: "VK", hostLabel: "vk.com",
-      ownerId: Number(item.ownerId), videoId: Number(item.videoId), hash: item.hash || "",
-      id: `${item.ownerId}_${item.videoId}`,
-      embedUrl: `https://vk.com/video_ext.php?${params.toString()}`,
-      pageUrl: `https://vk.com/video${item.ownerId}_${item.videoId}`,
-      title: String(item.title || "Видео VK").trim(), author: ownerName,
-      duration: Number(item.duration) || 0, views: Number(item.views) || 0,
-      uploaded: item.uploaded || "", thumb: item.thumb || "",
-      verified: false, input: `https://vk.com/video${item.ownerId}_${item.videoId}`
-    };
-  }
-
-  function normalizeVkResults(items) {
-    return (Array.isArray(items) ? items : []).filter((item) => item && item.id && item.owner_id).map((item) => {
-      const images = Array.isArray(item.image) ? item.image.slice() : [];
-      const best = images.sort((a, b) => (Number(b?.width) || 0) - (Number(a?.width) || 0))[0];
-      let hash = "";
-      try {
-        if (item.player) hash = new URL(item.player).searchParams.get("hash") || "";
-      } catch (_) { /* player url is optional */ }
-      return buildVkSource({
-        ownerId: item.owner_id, videoId: item.id, hash,
-        title: item.title || "Видео VK",
-        author: item.owner_name || (Number(item.owner_id) < 0 ? "Сообщество VK" : "VK Видео"),
-        duration: item.duration, views: item.views,
-        uploaded: item.date ? new Date(Number(item.date) * 1000).toLocaleDateString("ru-RU") : "",
-        thumb: best?.url || ""
-      });
-    });
-  }
-
-  function vkJsonpSearch(query) {
-    return new Promise((resolve, reject) => {
-      const callbackName = `clvVkSearch_${Date.now()}`;
-      const script = document.createElement("script");
-      let timer = null;
-      const cleanup = () => {
-        window.clearTimeout(timer);
-        try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
-        script.remove();
-      };
-      window[callbackName] = (payload) => {
-        cleanup();
-        if (!payload || payload.error) {
-          reject(new Error(payload?.error?.error_msg || "VK API вернул ошибку"));
-          return;
-        }
-        resolve(payload.response?.items || []);
-      };
-      script.onerror = () => { cleanup(); reject(new Error("VK API недоступен")); };
-      const params = new URLSearchParams({
-        q: query, count: "20", v: "5.199", access_token: state.vkToken, callback: callbackName
-      });
-      script.src = `https://api.vk.com/method/video.search?${params.toString()}`;
-      script.async = true;
-      timer = window.setTimeout(() => { cleanup(); reject(new Error("VK API не ответил")); }, 11000);
-      document.head.appendChild(script);
-    });
-  }
-
-  async function fetchVkSearch(query) {
-    state.search.note = "";
-    if (state.vkToken.trim()) {
-      try {
-        const results = normalizeVkResults(await vkJsonpSearch(query));
-        if (results.length) return results;
-        state.search.note = "Во VK по этому запросу ничего не найдено";
-        return [];
-      } catch (_) {
-        state.search.note = "Токен не сработал — показываем публичную подборку";
-      }
-    } else {
-      state.search.note = "Живой поиск VK требует access_token — ниже подборка";
-    }
-    const normalizedQuery = query.toLowerCase().trim();
-    const matched = VK_SEED.filter((item) => !normalizedQuery
-      || item.title.toLowerCase().includes(normalizedQuery)
-      || item.author.toLowerCase().includes(normalizedQuery));
-    return (matched.length ? matched : VK_SEED).map(buildVkSource);
   }
 
   async function fetchYoutubeSearch(query) {
@@ -2088,9 +2063,6 @@
       els.ytSearchInput.focus({ preventScroll: true });
       return;
     }
-    const isVk = state.search.provider === "vk";
-    const platform = isVk ? "VK Видео" : "YouTube";
-    const requestProvider = state.search.provider;
     const requestId = (state.search.requestId || 0) + 1;
     state.search.requestId = requestId;
     els.ytSearchInput.value = text;
@@ -2098,31 +2070,25 @@
     state.search.query = text;
     state.search.status = "loading";
     state.search.results = [];
-    state.search.note = "";
-    setSearchHint(`Ищем «${text}» ${isVk ? "во VK" : "на YouTube"}…`);
+    setSearchHint(`Ищем «${text}» на YouTube…`);
     els.ytCount.textContent = "поиск…";
     els.ytSearchBtn.disabled = true;
     renderSearchResults();
     try {
-      const results = isVk ? await fetchVkSearch(text) : await fetchYoutubeSearch(text);
-      if (state.search.requestId !== requestId || state.search.provider !== requestProvider) return;
+      const results = await fetchYoutubeSearch(text);
+      if (state.search.requestId !== requestId) return;
       state.search.results = results;
       state.search.status = results.length ? "ready" : "empty";
       state.search.error = "";
       els.ytCount.textContent = results.length ? `${results.length} видео` : "0 видео";
-      const hint = results.length
-        ? (state.search.note || `Найдено: ${results.length}. Выберите видео, чтобы смотреть`)
-        : (state.search.note || "По этому запросу ничего не нашлось");
-      setSearchHint(hint, results.length ? (state.search.note ? "" : "ok") : "error");
+      setSearchHint(results.length ? `Найдено: ${results.length}. Выберите видео, чтобы смотреть` : "По этому запросу ничего не нашлось", results.length ? "ok" : "error");
       renderSearchResults();
-      if (!options.silent) showToast(`${platform}: ${results.length ? `найдено ${results.length}` : "ничего не найдено"}`);
+      if (!options.silent) showToast(`YouTube: ${results.length ? `найдено ${results.length}` : "ничего не найдено"}`);
     } catch (_) {
-      if (state.search.requestId !== requestId || state.search.provider !== requestProvider) return;
+      if (state.search.requestId !== requestId) return;
       state.search.results = [];
       state.search.status = "error";
-      state.search.error = isVk
-        ? "VK API не ответил. Откройте поиск во VK или вставьте прямую ссылку на видео."
-        : "Открытый API не ответил. Попробуйте ещё раз или вставьте прямую ссылку на видео.";
+      state.search.error = "Открытый API не ответил. Попробуйте ещё раз или вставьте прямую ссылку на видео.";
       els.ytCount.textContent = "нет связи";
       setSearchHint("Поиск не ответил — вставьте ссылку вручную", "error");
       renderSearchResults();
@@ -2134,14 +2100,6 @@
   function playSearchResult(index) {
     const result = state.search.results[index];
     if (!result) return;
-    if (result.provider === "vk") {
-      loadEmbedSource(result, result.pageUrl);
-      els.urlInput.value = result.pageUrl;
-      els.urlClearBtn.hidden = false;
-      setLinkHint("VK Видео · ролик открыт", "ok");
-      if (window.innerWidth <= 1020) els.stage.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
     const watchUrl = `https://www.youtube.com/watch?v=${result.id}`;
     const source = parseVideoLink(watchUrl);
     if (source.error) {
@@ -2150,82 +2108,12 @@
     }
     source.title = result.title;
     source.author = result.author;
+    source.thumbnail = `https://i.ytimg.com/vi/${result.id}/hqdefault.jpg`;
     loadEmbedSource(source, watchUrl);
     els.urlInput.value = watchUrl;
     els.urlClearBtn.hidden = false;
     setLinkHint("YouTube · ссылка распознана", "ok");
     if (window.innerWidth <= 1020) els.stage.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-
-  const SEARCH_CHIPS = {
-    youtube: ["природа 4K", "космос", "lofi girl", "джаз"],
-    vk: ["природа", "музыка", "спорт", "документальное"]
-  };
-
-  function setSearchProvider(provider, focus = false) {
-    const isVk = provider === "vk";
-    state.search.provider = isVk ? "vk" : "youtube";
-    state.search.requestId = (state.search.requestId || 0) + 1;
-    els.ytSearchBtn.disabled = false;
-    if (isVk) cancelSearch();
-    $$("[data-search-provider]").forEach((button) => {
-      const active = (button.dataset.searchProvider === "vk") === isVk;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-selected", String(active));
-    });
-    els.vkTools.hidden = !isVk;
-    els.vkTokenInput.value = state.vkToken;
-    els.ytSearchInput.placeholder = isVk ? "Запрос во VK Видео…" : "Запрос на YouTube…";
-    els.ytSearchInput.setAttribute("aria-label", isVk ? "Поисковый запрос VK Видео" : "Поисковый запрос YouTube");
-    els.sourceBadge.textContent = isVk ? "VK Видео" : "YouTube";
-    els.searchResultsTitle.textContent = isVk ? "VK Видео · подборка" : "Результаты поиска";
-    els.searchProviderNote.textContent = isVk
-      ? "VK Видео · ролик открывается во встроенном плеере VK. Часть видео может быть недоступна для встраивания."
-      : "Поиск по открытому API · ролик открывается во встроенном плеере YouTube";
-    els.ytQuickChips.innerHTML = SEARCH_CHIPS[isVk ? "vk" : "youtube"]
-      .map((chip) => `<button class="quick-chip" type="button" data-search-chip="${escapeHTML(chip)}">${escapeHTML(chip)}</button>`)
-      .join("");
-    state.search.results = [];
-    state.search.note = "";
-    state.search.status = isVk ? "ready" : "idle";
-    if (isVk) {
-      state.search.results = VK_SEED.map(buildVkSource);
-      state.search.note = state.vkToken ? "Введите запрос — найдём во VK" : "Без токена — публичная подборка VK";
-      els.ytCount.textContent = `${VK_SEED.length} видео`;
-      setSearchHint(state.search.note);
-    } else {
-      els.ytCount.textContent = "YouTube";
-      setSearchHint("Введите запрос — найдём видео на YouTube");
-    }
-    renderSearchResults();
-    if (focus) window.setTimeout(() => els.ytSearchInput.focus({ preventScroll: true }), 120);
-  }
-
-  function saveVkToken() {
-    state.vkToken = els.vkTokenInput.value.trim();
-    try {
-      if (state.vkToken) sessionStorage.setItem("clv.vkToken", state.vkToken);
-      else sessionStorage.removeItem("clv.vkToken");
-    } catch (_) { /* session storage is optional */ }
-    if (!state.vkToken) {
-      setSearchProvider("vk");
-      setSearchHint("Токен очищен — показываем подборку VK");
-      return;
-    }
-    els.vkTools.hidden = false;
-    setSearchHint("VK: токен сохранён на эту сессию", "ok");
-    const query = els.ytSearchInput.value.trim();
-    if (query) runYoutubeSearch(query);
-    else {
-      state.search.provider = "vk";
-      els.ytCount.textContent = "VK · готов";
-    }
-  }
-
-  function openVkSearch() {
-    const query = els.ytSearchInput.value.trim();
-    const url = `https://vkvideo.ru/search/video${query ? `?q=${encodeURIComponent(query)}` : ""}`;
-    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   function updateMediaSession(track) {
@@ -2258,11 +2146,607 @@
     } catch (_) { /* unsupported action */ }
   }
 
+  /* ——— direct YouTube stream (Piped / HLS) ——— */
+  function fetchJSONWithTimeout(url, timeout = 7000) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeout);
+    return fetch(url, { signal: controller.signal, headers: { Accept: "application/json" }, cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .finally(() => window.clearTimeout(timer));
+  }
+
+  async function fetchJSONViaCorsProxies(url, timeout = 8000) {
+    let lastError = null;
+    for (const makeProxyUrl of JSON_CORS_PROXIES) {
+      try {
+        const payload = await fetchJSONWithTimeout(makeProxyUrl(url), timeout);
+        if (payload && !payload.error) return payload;
+        lastError = new Error(payload?.error?.error_msg || "API error");
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError || new Error("CORS proxy unavailable");
+  }
+
+  function qualityHeight(value) {
+    const match = String(value || "").match(/(\d{3,4})/);
+    return match ? Number(match[1]) : 0;
+  }
+
+  function streamLabelFrom(video) {
+    if (Number(video.height) > 0) return `${video.height}p`;
+    if (video.quality) return String(video.quality);
+    return video.format || "VIDEO";
+  }
+
+  function proxifyGooglevideoUrl(rawUrl, proxyBase) {
+    if (!rawUrl) return "";
+    try {
+      const parsed = new URL(rawUrl);
+      if (!/(^|\.)googlevideo\.com$/i.test(parsed.hostname) || !proxyBase) return parsed.toString();
+      const proxyOrigin = new URL(proxyBase).origin;
+      parsed.searchParams.set("host", parsed.hostname);
+      return `${proxyOrigin}${parsed.pathname}${parsed.search}`;
+    } catch (_) {
+      return rawUrl;
+    }
+  }
+
+  function normalizePipedStreams(payload, base, videoId) {
+    if (!payload || payload.error || (!payload.videoStreams && !payload.audioStreams && !payload.hls)) {
+      throw new Error(payload?.error?.message || payload?.message || "Piped: нет потоков");
+    }
+    const proxyBase = payload.proxyUrl || base;
+    const videos = (payload.videoStreams || []).map((item) => {
+      const height = Number(item.height) || qualityHeight(item.quality);
+      return {
+        url: proxifyGooglevideoUrl(item.url, proxyBase),
+        label: item.height ? `${item.height}p` : (item.quality || item.format || "video"),
+        quality: item.quality || "",
+        height,
+        width: Number(item.width) || 0,
+        fps: Number(item.fps) || 0,
+        mimeType: item.mimeType || "video/mp4",
+        codec: item.codec || "",
+        bitrate: Number(item.bitrate) || 0,
+        itag: Number(item.itag) || 0,
+        videoOnly: Boolean(item.videoOnly)
+      };
+    }).filter((item) => item.url);
+    const audios = (payload.audioStreams || []).map((item) => {
+      const bitrate = Number(item.bitrate) || 0;
+      return {
+        url: proxifyGooglevideoUrl(item.url, proxyBase),
+        label: bitrate ? `${Math.round(bitrate / 1000)} kbps` : (item.quality || "AUDIO"),
+        quality: item.quality || "",
+        mimeType: item.mimeType || "audio/mp4",
+        codec: item.codec || "",
+        bitrate,
+        itag: Number(item.itag) || 0,
+        audioTrackType: item.audioTrackType || ""
+      };
+    }).filter((item) => item.url);
+    const orderedAudio = audios.filter((item) => !/DUBBED/i.test(item.audioTrackType)).sort((a, b) => b.bitrate - a.bitrate);
+    return {
+      engine: "Piped",
+      host: (() => { try { return new URL(base).hostname; } catch (_) { return "Piped"; } })(),
+      videoId,
+      title: payload.title || "YouTube",
+      author: payload.uploader || "YouTube",
+      thumbnail: payload.thumbnailUrl || "",
+      duration: Number(payload.duration) || 0,
+      pageUrl: `https://www.youtube.com/watch?v=${videoId}`,
+      hlsUrl: payload.hls || "",
+      videos,
+      audios: orderedAudio.concat(audios.filter((item) => /DUBBED/i.test(item.audioTrackType))),
+      proxyUrl: proxyBase
+    };
+  }
+
+  async function fetchPipedStreams(videoId) {
+    const attempts = PIPED_STREAM_INSTANCES.map(async (base) => {
+      const endpoint = `${base}/streams/${encodeURIComponent(videoId)}`;
+      let payload;
+      try {
+        payload = await fetchJSONWithTimeout(endpoint, 8000);
+      } catch (_) {
+        payload = await fetchJSONViaCorsProxies(endpoint, 9000);
+      }
+      const normalized = normalizePipedStreams(payload, base, videoId);
+      if (!normalized.videos.length) throw new Error("Piped: пустой список потоков");
+      return normalized;
+    });
+    return Promise.any(attempts);
+  }
+
+  function normalizeInvidiousStreams(payload, base, videoId) {
+    if (!payload || payload.error) throw new Error("Invidious: нет данных");
+    const latest = (itag) => `${base.replace(/\/$/, "")}/latest_version?id=${encodeURIComponent(videoId)}&itag=${encodeURIComponent(itag)}&local=true`;
+    const videos = (payload.formatStreams || []).map((item) => ({
+      url: latest(item.itag) || item.url,
+      label: item.qualityLabel || item.resolution || "video",
+      height: Number(item.resolution) || qualityHeight(item.qualityLabel),
+      width: 0,
+      fps: Number(item.fps) || 0,
+      mimeType: item.type || "video/mp4",
+      codec: "",
+      bitrate: Number(item.bitrate) || 0,
+      itag: Number(item.itag) || 0,
+      videoOnly: false
+    })).filter((item) => item.url);
+    const adaptiveVideos = (payload.adaptiveFormats || []).filter((item) => /^video\//i.test(item.type || "")).map((item) => ({
+      url: latest(item.itag) || item.url,
+      label: item.qualityLabel || item.resolution || "video",
+      height: qualityHeight(item.qualityLabel) || Number(item.resolution) || 0,
+      width: 0,
+      fps: Number(item.fps) || 0,
+      mimeType: item.type || "video/mp4",
+      codec: "",
+      bitrate: Number(item.bitrate) || 0,
+      itag: Number(item.itag) || 0,
+      videoOnly: true
+    })).filter((item) => item.url);
+    const audios = (payload.adaptiveFormats || []).filter((item) => /^audio\//i.test(item.type || "")).map((item) => ({
+      url: latest(item.itag) || item.url,
+      label: item.audioQuality || "AUDIO",
+      quality: item.audioQuality || "",
+      mimeType: item.type || "audio/mp4",
+      codec: "",
+      bitrate: Number(item.bitrate) || 0,
+      itag: Number(item.itag) || 0,
+      audioTrackType: "ORIGINAL"
+    })).filter((item) => item.url);
+    const thumbs = payload.videoThumbnails || [];
+    const bestThumb = thumbs.slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0];
+    return {
+      engine: "Invidious",
+      host: (() => { try { return new URL(base).hostname; } catch (_) { return "Invidious"; } })(),
+      videoId,
+      title: payload.title || "YouTube",
+      author: payload.author || "YouTube",
+      thumbnail: bestThumb?.url || "",
+      duration: Number(payload.lengthSeconds) || 0,
+      pageUrl: `https://www.youtube.com/watch?v=${videoId}`,
+      hlsUrl: payload.hlsUrl || "",
+      videos: adaptiveVideos.concat(videos),
+      audios: audios.sort((a, b) => b.bitrate - a.bitrate),
+      proxyUrl: ""
+    };
+  }
+
+  async function fetchInvidiousStreams(videoId) {
+    const attempts = INVIDIOUS_STREAM_INSTANCES.map(async (base) => {
+      const endpoint = `${base}/api/v1/videos/${encodeURIComponent(videoId)}?local=true`;
+      let payload;
+      try {
+        payload = await fetchJSONWithTimeout(endpoint, 8500);
+      } catch (_) {
+        payload = await fetchJSONViaCorsProxies(endpoint, 9500);
+      }
+      const normalized = normalizeInvidiousStreams(payload, base, videoId);
+      if (!normalized.videos.length) throw new Error("Invidious: пустой список потоков");
+      return normalized;
+    });
+    return Promise.any(attempts);
+  }
+
+  async function resolveYouTubeStreamModel(videoId) {
+    try {
+      return await fetchPipedStreams(videoId);
+    } catch (_) {
+      return fetchInvidiousStreams(videoId);
+    }
+  }
+
+  function buildDirectCandidates(model) {
+    const candidates = [];
+    const separateVideos = model.videos
+      .filter((item) => item.videoOnly && item.url)
+      .sort((a, b) => (b.height || 0) - (a.height || 0));
+    const audio = model.audios.find((item) => item.url) || null;
+    if (audio) {
+      separateVideos.slice(0, 8).forEach((video) => {
+        candidates.push({
+          kind: "adaptive",
+          label: streamLabelFrom(video),
+          height: video.height || 0,
+          videoUrl: video.url,
+          audioUrl: audio.url,
+          mimeType: video.mimeType,
+          audioLabel: audio.label,
+          itag: video.itag
+        });
+      });
+    }
+    const muxed = model.videos
+      .filter((item) => !item.videoOnly && item.url)
+      .sort((a, b) => (b.height || 0) - (a.height || 0));
+    muxed.forEach((video) => {
+      candidates.push({
+        kind: "muxed",
+        label: streamLabelFrom(video),
+        height: video.height || 0,
+        videoUrl: video.url,
+        audioUrl: "",
+        mimeType: video.mimeType,
+        audioLabel: "встроено",
+        itag: video.itag
+      });
+    });
+    if (model.hlsUrl) {
+      candidates.push({ kind: "hls", label: "HLS", height: 0, hlsUrl: model.hlsUrl, audioLabel: "HLS", mimeType: "application/vnd.apple.mpegurl" });
+    }
+    return candidates;
+  }
+
+  function preferredCandidateIndex(candidates) {
+    const playable = candidates.filter((item) => item.kind !== "hls");
+    const hd = playable.filter((item) => item.height >= 700 && item.height <= 1100)
+      .sort((a, b) => b.height - a.height)[0];
+    if (hd) return candidates.indexOf(hd);
+    const low = playable.filter((item) => item.height > 0)
+      .sort((a, b) => b.height - a.height)[0];
+    if (low) return candidates.indexOf(low);
+    return 0;
+  }
+
+  function waitForMediaReady(media, timeout = 14000) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const finish = (fn, value) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        media.removeEventListener("loadedmetadata", onReady);
+        media.removeEventListener("canplay", onReady);
+        media.removeEventListener("error", onError);
+        fn(value);
+      };
+      const onReady = () => finish(resolve);
+      const onError = () => finish(reject, new Error(`media-error-${media.error?.code || 0}`));
+      const timer = window.setTimeout(() => finish(reject, new Error("media-timeout")), timeout);
+      media.addEventListener("loadedmetadata", onReady);
+      media.addEventListener("canplay", onReady);
+      media.addEventListener("error", onError);
+      if (media.readyState >= 2) finish(resolve);
+    });
+  }
+
+  function attachDirectHls(candidate, resumeTime, autoplay) {
+    return new Promise((resolve, reject) => {
+      const video = els.video;
+      cleanupDirectMedia();
+      if (window.Hls && window.Hls.isSupported()) {
+        const hls = new window.Hls({ enableWorker: true, lowLatencyMode: false });
+        state.direct.hls = hls;
+        let settled = false;
+        const fail = (error) => {
+          if (settled) return;
+          settled = true;
+          try { hls.destroy(); } catch (_) { /* noop */ }
+          state.direct.hls = null;
+          reject(error || new Error("hls-error"));
+        };
+        hls.on(window.Hls.Events.MANIFEST_PARSED, async () => {
+          if (settled) return;
+          settled = true;
+          els.video.currentTime = Math.max(0, resumeTime || 0);
+          applyMediaStateToVideo();
+          if (autoplay) {
+            try { await video.play(); } catch (_) { /* autoplay policy */ }
+          }
+          resolve();
+        });
+        hls.on(window.Hls.Events.ERROR, (_event, data) => {
+          if (data && data.fatal) fail(new Error(`hls-${data.details || "fatal"}`));
+        });
+        window.setTimeout(() => fail(new Error("hls-timeout")), 16000);
+        hls.loadSource(candidate.hlsUrl);
+        hls.attachMedia(video);
+        return;
+      }
+      if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = candidate.hlsUrl;
+        video.load();
+        waitForMediaReady(video, 14000).then(() => {
+          video.currentTime = Math.max(0, resumeTime || 0);
+          if (autoplay) video.play().catch(() => {});
+          resolve();
+        }).catch(reject);
+        return;
+      }
+      reject(new Error("hls-unsupported"));
+    });
+  }
+
+  async function activateDirectCandidate(candidate, resumeTime = 0, autoplay = true) {
+    if (candidate.kind === "hls") {
+      state.direct.audio = null;
+      state.direct.currentCandidate = candidate;
+      await attachDirectHls(candidate, resumeTime, autoplay);
+      return;
+    }
+    cleanupDirectMedia();
+    state.direct.currentCandidate = candidate;
+    const video = els.video;
+    video.pause();
+    video.src = candidate.videoUrl;
+    if (candidate.poster) video.setAttribute("poster", candidate.poster);
+    video.load();
+    applyMediaStateToVideo();
+
+    let audio = null;
+    const readyPromises = [waitForMediaReady(video, 15000)];
+    if (candidate.audioUrl) {
+      audio = new Audio();
+      audio.preload = "auto";
+      audio.src = candidate.audioUrl;
+      audio.load();
+      state.direct.audio = audio;
+      audio.onerror = () => {
+        if (state.direct.audio === audio && state.mode === "video") {
+          fallbackYouTubeToEmbed("audio-error");
+        }
+      };
+      readyPromises.push(waitForMediaReady(audio, 15000));
+    }
+    applyDirectAudioState();
+    await Promise.all(readyPromises);
+    if (resumeTime > 0) {
+      try { video.currentTime = resumeTime; if (audio) audio.currentTime = resumeTime; } catch (_) { /* seek may fail */ }
+    }
+    if (autoplay) {
+      try {
+        await video.play();
+        if (audio) await audio.play();
+      } catch (_) {
+        updatePlayUI();
+      }
+    }
+  }
+
+  function renderDirectQualityOptions() {
+    const direct = state.direct;
+    const candidates = direct.candidates.filter((item) => item.kind !== "hls");
+    els.directOptionsGroup.hidden = false;
+    els.qualityOptions.innerHTML = candidates.slice(0, 6).map((candidate, index) => `
+      <button type="button" data-direct-quality="${index}" class="${candidate === direct.currentCandidate ? "active" : ""}" title="${escapeHTML(candidate.audioLabel || "")}">${escapeHTML(candidate.label)}</button>
+    `).join("") || `<button type="button" class="active">HLS</button>`;
+    els.directQualityStatus.textContent = direct.currentCandidate?.label || "авто";
+    els.directAudioStatus.textContent = direct.currentCandidate?.audioLabel || "—";
+    els.directStreamStatus.textContent = `${direct.model?.engine || "direct"}${direct.currentCandidate?.kind === "hls" ? " / HLS" : ""}`;
+    els.retryDirectBtn.hidden = true;
+  }
+
+  function adoptDirectTrack(source, model, candidate) {
+    state.tracks = state.tracks.filter((track) => !track.isYouTubeDirect);
+    const track = {
+      id: `yt-direct-${source.id}-${Date.now()}`,
+      title: model.title || source.title,
+      alt: `${candidate.label} · ${model.engine} · прямой поток`,
+      fileName: `youtube.com/watch?v=${source.id}`,
+      fileLabel: `youtube / ${source.id}`,
+      src: els.video.currentSrc || "",
+      poster: model.thumbnail || `https://i.ytimg.com/vi/${source.id}/hqdefault.jpg`,
+      author: model.author || source.author,
+      sourceName: "YouTube / Piped",
+      metaLine: "YouTube · прямой поток",
+      duration: model.duration || 0,
+      quality: candidate.height ? `${candidate.height}P` : candidate.label,
+      fps: candidate.kind === "hls" ? "HLS" : "DIRECT",
+      ratio: "16:9",
+      sourceUrl: model.pageUrl,
+      isYouTubeDirect: true,
+      isLocal: false
+    };
+    state.tracks.push(track);
+    state.currentId = track.id;
+    state.lastErrorSource = "";
+    refreshCurrentUI();
+    updateMediaSession(track);
+    updateTimeline();
+    renderActiveSubtitles(true);
+    renderDirectQualityOptions();
+  }
+
+  function showDirectLoadingUI(source) {
+    state.mode = "direct-loading";
+    state.direct.loading = true;
+    closeSettings();
+    window.clearTimeout(state.hideTimer);
+    stopSubtitleSync();
+    try { els.video.pause(); } catch (_) { /* noop */ }
+    try {
+      els.video.removeAttribute("src");
+      els.video.load();
+    } catch (_) { /* noop */ }
+    const poster = source.thumbnail || `https://i.ytimg.com/vi/${source.id}/hqdefault.jpg`;
+    els.video.setAttribute("poster", poster);
+    els.stage.classList.remove("embed-active", "is-empty", "is-paused", "controls-hidden", "is-buffering");
+    els.stage.classList.add("direct-loading");
+    els.videoTitle.textContent = source.title || "Видео YouTube";
+    els.videoAlt.textContent = "YouTube · прямой поток";
+    els.nowIndex.textContent = "Подключаем поток";
+    els.qualityChip.textContent = "API";
+    els.fpsChip.innerHTML = `<span class="tiny-dot"></span>DIRECT`;
+    els.ratioChip.textContent = "16:9";
+    els.fileLabel.textContent = `youtube / ${source.id}`;
+    els.fileLabel.title = source.pageUrl;
+    els.stageQuality.textContent = "DIRECT";
+    els.stageQuality.hidden = false;
+    els.stageCcBadge.hidden = true;
+    els.stageDuration.hidden = true;
+    els.embedBackBtn.hidden = true;
+    els.embedFsBtn.hidden = true;
+    els.retryDirectBtn.hidden = true;
+    els.videoActions.hidden = false;
+    els.embedActions.hidden = true;
+    els.subExternalNote.hidden = true;
+    els.directOptionsGroup.hidden = false;
+    els.qualityOptions.innerHTML = "";
+    els.directQualityStatus.textContent = "Piped";
+    els.directAudioStatus.textContent = "ожидание";
+    els.directStreamStatus.textContent = "Piped API";
+    els.metaIndex.textContent = "YT";
+    els.metaTitle.textContent = source.author || "YouTube";
+    els.metaLine.textContent = "YouTube · получаем прямой поток";
+    els.settingsSource.textContent = "YouTube / Piped";
+    els.playbackPrivacy.textContent = "Получаем прямой поток…";
+    els.sourceLink.hidden = false;
+    els.sourceLink.href = source.pageUrl;
+    els.sourceLink.textContent = "YouTube";
+    const separator = $(".meta-line .sep");
+    if (separator) separator.style.display = "";
+    els.currentTime.textContent = "00:00";
+    els.durationTime.textContent = "00:00";
+    els.timelinePlayed.style.width = "0%";
+    els.timelineThumb.style.left = "0%";
+    els.timelineBuffered.style.width = "0%";
+    els.subtitlesOverlay.innerHTML = "";
+    els.directLoadingTitle.textContent = "Загружаем прямой поток…";
+    els.directLoadingSub.textContent = "Piped API → video + audio";
+    els.retryDirectBtn.hidden = true;
+    updateSubtitleUI();
+    showControls(false);
+  }
+
+  function fallbackYouTubeToEmbed(reason = "") {
+    const source = state.embed && state.embed.provider === "youtube" ? state.embed : state.direct.source;
+    if (!source) return;
+    state.direct.requestId += 1;
+    cleanupDirectMedia();
+    endDirectSession();
+    state.tracks = state.tracks.filter((track) => !track.isYouTubeDirect);
+    if (!state.tracks.some((track) => track.id === state.currentId)) state.currentId = null;
+    showToast(reason ? "Прямой поток недоступен — включён встроенный плеер" : "Включён встроенный плеер", true);
+    loadEmbedSource(source, state.linkUrl || source.pageUrl, { forceEmbed: true });
+    if (state.embed && state.embed.provider === "youtube") els.retryDirectBtn.hidden = false;
+  }
+
+  async function playYouTubeDirect(source, rawInput) {
+    if (!source || source.provider !== "youtube" || !source.id) {
+      loadEmbedSource(source, rawInput, { forceEmbed: true });
+      return;
+    }
+    const requestId = state.direct.requestId + 1;
+    state.direct.requestId = requestId;
+    state.direct.source = source;
+    state.direct.candidates = [];
+    state.direct.currentCandidate = null;
+    state.embed = source;
+    state.linkUrl = rawInput || source.pageUrl;
+    cleanupDirectMedia();
+    state.tracks = state.tracks.filter((track) => !track.isYouTubeDirect);
+    const fallbackLocal = state.tracks.filter((track) => track.isLocal).slice(-1)[0];
+    state.currentId = fallbackLocal ? fallbackLocal.id : null;
+    showDirectLoadingUI(source);
+    const isCurrent = () => state.direct.requestId === requestId && state.mode === "direct-loading";
+
+    let model = null;
+    try {
+      model = await Promise.race([
+        resolveYouTubeStreamModel(source.id),
+        new Promise((_, reject) => window.setTimeout(() => reject(new Error("stream-api-timeout")), 18000))
+      ]);
+    } catch (_) {
+      if (!isCurrent()) return;
+      fallbackYouTubeToEmbed("api");
+      return;
+    }
+    if (!isCurrent()) return;
+    state.direct.model = model;
+    if (model.title) source.title = model.title;
+    if (model.author) source.author = model.author;
+    source.thumbnail = model.thumbnail;
+    els.videoTitle.textContent = source.title;
+    els.videoAlt.textContent = `${model.author} · прямой поток`;
+    els.metaTitle.textContent = model.author;
+    els.metaLine.textContent = `${model.engine} · готовим видеодорожку`;
+    const candidates = buildDirectCandidates(model);
+    state.direct.candidates = candidates;
+    if (!candidates.length) {
+      fallbackYouTubeToEmbed("no-streams");
+      return;
+    }
+    const startIndex = preferredCandidateIndex(candidates);
+    let lastError = null;
+    const deadline = Date.now() + 28000;
+    for (let offset = 0; offset < candidates.length && offset < 9; offset += 1) {
+      if (Date.now() > deadline) {
+        lastError = new Error("время ожидания истекло");
+        break;
+      }
+      const candidate = candidates[(startIndex + offset) % candidates.length];
+      if (!isCurrent()) return;
+      els.directLoadingSub.textContent = `${model.engine} · ${candidate.label}${candidate.audioUrl ? " + audio" : ""}`;
+      try {
+        await activateDirectCandidate(candidate, 0, true);
+        if (!isCurrent()) return;
+        state.direct.loading = false;
+        state.mode = "video";
+        els.stage.classList.remove("direct-loading", "is-buffering", "is-empty", "embed-active");
+        if (model.thumbnail) els.video.setAttribute("poster", model.thumbnail);
+        els.stageDuration.hidden = false;
+        els.stageCcBadge.hidden = !state.subs.cues.length;
+        els.embedBackBtn.hidden = true;
+        els.embedFsBtn.hidden = true;
+        els.videoActions.hidden = false;
+        els.embedActions.hidden = true;
+        adoptDirectTrack(source, model, candidate);
+        updatePlayUI();
+        updateTimeline();
+        renderActiveSubtitles(true);
+        showControls(true);
+        showToast(`Прямой поток: ${candidate.label}${candidate.audioUrl ? " + отдельное аудио" : ""}`);
+        return;
+      } catch (error) {
+        lastError = error;
+        cleanupDirectMedia();
+      }
+    }
+    if (isCurrent()) {
+      els.directLoadingSub.textContent = lastError?.message || "поток недоступен";
+      fallbackYouTubeToEmbed("playback");
+    }
+  }
+
+  function switchDirectQuality(index) {
+    const candidate = state.direct.candidates[Number(index)];
+    if (!candidate || !state.direct.model) return;
+    const previous = state.direct.currentCandidate;
+    const resume = els.video.currentTime || 0;
+    const wasPlaying = !els.video.paused;
+    els.stage.classList.add("is-buffering");
+    activateDirectCandidate(candidate, resume, wasPlaying).then(() => {
+      state.mode = "video";
+      els.stage.classList.remove("is-buffering", "direct-loading");
+      const track = currentTrack();
+      if (track && track.isYouTubeDirect) {
+        track.quality = candidate.height ? `${candidate.height}P` : candidate.label;
+        track.fps = candidate.kind === "hls" ? "HLS" : "DIRECT";
+      }
+      refreshCurrentUI();
+      renderDirectQualityOptions();
+      updatePlayUI();
+      updateTimeline();
+      showToast(`Качество: ${candidate.label}`);
+    }).catch(() => {
+      els.stage.classList.remove("is-buffering");
+      showToast("Это качество недоступно", true);
+      if (previous) activateDirectCandidate(previous, resume, wasPlaying).then(renderDirectQualityOptions).catch(() => {});
+    });
+  }
+
   function setVideoModeUI() {
+    endDirectSession();
     state.mode = "video";
     state.embed = null;
     window.clearTimeout(state.hideTimer);
-    els.stage.classList.remove("embed-active", "is-buffering", "is-empty");
+    els.stage.classList.remove("embed-active", "is-buffering", "is-empty", "direct-loading");
     try {
       if (els.embedFrame.getAttribute("src") && els.embedFrame.getAttribute("src") !== "about:blank") {
         els.embedFrame.src = "about:blank";
@@ -2302,8 +2786,15 @@
     updateTimeline();
   }
 
-  function loadEmbedSource(source, rawInput) {
-    if (!source || !source.embedUrl) return;
+  function loadEmbedSource(source, rawInput, options = {}) {
+    if (!source) return;
+    if (source.provider === "youtube" && !options.forceEmbed) {
+      playYouTubeDirect(source, rawInput);
+      return;
+    }
+    if (!source.embedUrl) return;
+    endDirectSession();
+    cleanupDirectMedia();
     state.mode = "embed";
     state.embed = source;
     state.linkUrl = rawInput || source.input || "";
@@ -2311,7 +2802,7 @@
     window.clearTimeout(state.hideTimer);
     stopSubtitleSync();
     try { els.video.pause(); } catch (_) { /* noop */ }
-    els.stage.classList.remove("is-paused", "controls-hidden", "is-empty");
+    els.stage.classList.remove("is-paused", "controls-hidden", "is-empty", "direct-loading");
     els.stage.classList.add("embed-active", "is-buffering");
     els.embedFrame.title = `${source.providerName}: ${source.title}`;
     els.embedFrame.src = source.embedUrl;
@@ -2331,11 +2822,16 @@
     els.stageQuality.textContent = source.code;
     els.stageCcBadge.hidden = true;
     els.stageDuration.hidden = true;
-    els.embedBackBtn.hidden = false;
+    const hasLocalFallback = state.tracks.some((track) => track.isLocal);
+    els.embedBackBtn.hidden = !hasLocalFallback;
+    els.backToVideoBtn.hidden = !hasLocalFallback;
     els.embedFsBtn.hidden = false;
     els.videoActions.hidden = true;
     els.embedActions.hidden = false;
+    els.retryDirectBtn.hidden = source.provider !== "youtube";
     els.subExternalNote.hidden = false;
+    els.stageCcBadge.hidden = true;
+    els.sourceLink.hidden = false;
 
     els.metaIndex.textContent = source.code;
     els.metaTitle.textContent = source.author;
@@ -2346,6 +2842,7 @@
     els.sourceLink.textContent = "оригинал";
     els.sourceLink.href = source.pageUrl;
     els.settingsSource.textContent = source.providerName;
+    els.playbackPrivacy.textContent = "Встроенный плеер площадки";
 
     els.subtitlesOverlay.innerHTML = "";
     state.activeCueKey = "empty";
@@ -2361,6 +2858,10 @@
     if (!track) {
       showEmptyState();
       showToast("Источник закрыт. Выберите новое видео");
+      return;
+    }
+    if (track.isYouTubeDirect) {
+      playYouTubeDirect(state.embed || state.direct.source, state.linkUrl);
       return;
     }
     setVideoModeUI();
@@ -2382,6 +2883,11 @@
     els.video.volume = state.volume;
     els.video.muted = state.muted || state.volume === 0;
     els.video.loop = state.loop;
+    if (state.direct.audio) {
+      state.direct.audio.playbackRate = state.speed;
+      state.direct.audio.volume = state.volume;
+      state.direct.audio.muted = state.muted || state.volume === 0;
+    }
   }
 
   function maybeCapturePoster(track) {
@@ -2404,7 +2910,7 @@
   }
 
   function handleMetadata() {
-    if (state.mode === "embed") return;
+    if (state.mode === "embed" || state.mode === "direct-loading" || state.direct.loading) return;
     const track = currentTrack();
     if (!track) return;
     if (Number.isFinite(els.video.duration) && els.video.duration > 0) track.duration = els.video.duration;
@@ -2429,6 +2935,15 @@
     if (state.mode !== "video") return;
     if (els.video.paused || els.video.ended) {
       if (els.video.ended) els.video.currentTime = 0;
+      if (state.direct.audio) {
+        try {
+          state.direct.audio.currentTime = els.video.currentTime;
+          state.direct.audio.volume = els.video.volume;
+          state.direct.audio.muted = els.video.muted;
+          state.direct.audio.playbackRate = els.video.playbackRate;
+          state.direct.audio.play().catch(() => {});
+        } catch (_) { /* audio is optional */ }
+      }
       const promise = els.video.play();
       if (promise && typeof promise.catch === "function") {
         promise.catch(() => showToast("Не удалось начать воспроизведение. Попробуйте ещё раз.", true));
@@ -2598,6 +3113,10 @@
     if (volume > 0) state.lastVolume = volume;
     els.video.volume = volume;
     els.video.muted = state.muted;
+    if (state.direct.audio) {
+      state.direct.audio.volume = volume;
+      state.direct.audio.muted = state.muted;
+    }
     if (persist) storeSet("clv.volume", volume.toFixed(2));
     updateVolumeUI();
   }
@@ -2623,6 +3142,7 @@
     state.speed = clamp(Number(rate) || 1, 0.25, 4);
     els.video.playbackRate = state.speed;
     els.video.defaultPlaybackRate = state.speed;
+    if (state.direct.audio) state.direct.audio.playbackRate = state.speed;
     const label = `${String(state.speed).replace(".", ",")}×`;
     els.speedValue.textContent = label;
     els.rateIndicator.textContent = label;
@@ -3088,7 +3608,6 @@
     event.preventDefault();
     const query = els.emptySearchInput.value.trim();
     goToSourceTab("search");
-    setSearchProvider("youtube");
     runYoutubeSearch(query);
     if (query) {
       window.setTimeout(() => els.ytSearchInput.focus({ preventScroll: true }), 120);
@@ -3105,7 +3624,6 @@
   const activateSearchChip = (event) => {
     const chip = event.target.closest("[data-search-chip]");
     if (!chip) return;
-    if (els.emptyChips.contains(chip)) setSearchProvider("youtube");
     els.ytSearchInput.value = chip.dataset.searchChip;
     els.emptySearchInput.value = chip.dataset.searchChip;
     runYoutubeSearch(chip.dataset.searchChip);
@@ -3118,22 +3636,7 @@
     els.sourcePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
   els.emptyLinkBtn.addEventListener("click", () => goToSourceTab("link", true));
-  els.vkTokenSave.addEventListener("click", saveVkToken);
-  els.vkTokenInput.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter") return;
-    event.preventDefault();
-    saveVkToken();
-  });
-  els.vkOpenSearch.addEventListener("click", openVkSearch);
-  els.vkGetToken.addEventListener("click", () => {
-    window.open("https://dev.vk.com/ru/api/access-token/getting-started", "_blank", "noopener,noreferrer");
-  });
   document.addEventListener("click", (event) => {
-    const providerTab = event.target.closest("[data-search-provider]");
-    if (providerTab) {
-      setSearchProvider(providerTab.dataset.searchProvider);
-      return;
-    }
     const tab = event.target.closest("[data-source-tab]");
     if (tab) {
       goToSourceTab(tab.dataset.sourceTab, false);
@@ -3198,10 +3701,45 @@
   els.video.addEventListener("seeking", () => renderActiveSubtitles(true));
   els.video.addEventListener("seeked", () => { updateTimeline(); renderActiveSubtitles(true); });
   els.video.addEventListener("volumechange", updateVolumeUI);
+  els.video.addEventListener("play", () => {
+    if (!state.direct.audio) return;
+    syncDirectAudio(true);
+    applyDirectAudioState();
+  });
+  els.video.addEventListener("playing", () => {
+    if (state.direct.audio) syncDirectAudio(true);
+  });
+  els.video.addEventListener("pause", () => {
+    if (state.direct.audio) state.direct.audio.pause();
+  });
+  els.video.addEventListener("ended", () => {
+    if (state.direct.audio) state.direct.audio.pause();
+  });
+  els.video.addEventListener("seeking", () => {
+    if (state.direct.audio) syncDirectAudio(true);
+  });
+  els.video.addEventListener("seeked", () => {
+    if (state.direct.audio) syncDirectAudio(true);
+  });
+  els.video.addEventListener("timeupdate", () => {
+    if (state.direct.audio) syncDirectAudio(false);
+  });
+  els.video.addEventListener("ratechange", () => {
+    if (state.direct.audio) state.direct.audio.playbackRate = els.video.playbackRate;
+  });
+  els.video.addEventListener("volumechange", () => {
+    if (state.direct.audio) applyDirectAudioState();
+  });
   els.video.addEventListener("error", () => {
+    if (state.mode === "direct-loading" || state.direct.loading) return;
     if (!els.video.currentSrc || !els.video.error || els.video.error.code === 1) return;
     if (state.lastErrorSource === els.video.currentSrc) return;
     state.lastErrorSource = els.video.currentSrc;
+    const track = currentTrack();
+    if (track && track.isYouTubeDirect) {
+      fallbackYouTubeToEmbed("stream-error");
+      return;
+    }
     showToast("Этот файл не удалось открыть. Попробуйте MP4 (H.264) или WEBM.", true);
   });
 
@@ -3253,6 +3791,23 @@
   });
   els.rateIndicator.addEventListener("click", openSettings);
   els.loopSwitch.addEventListener("click", () => setLoop(!state.loop, true));
+  els.qualityOptions.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-direct-quality]");
+    if (button) switchDirectQuality(Number(button.dataset.directQuality));
+  });
+  els.forceEmbedBtn.addEventListener("click", () => {
+    const source = state.embed || state.direct.source;
+    if (!source) return;
+    closeSettings();
+    loadEmbedSource(source, state.linkUrl || source.pageUrl, { forceEmbed: true });
+    showToast("Встроенный плеер YouTube — резервный режим");
+  });
+  els.retryDirectBtn.addEventListener("click", () => {
+    const source = state.embed;
+    if (!source || source.provider !== "youtube") return;
+    els.retryDirectBtn.hidden = true;
+    playYouTubeDirect(source, state.linkUrl || source.pageUrl);
+  });
   els.pipBtn.addEventListener("click", togglePictureInPicture);
   els.fsBtn.addEventListener("click", toggleFullscreen);
   els.headerFsBtn.addEventListener("click", toggleFullscreen);
@@ -3406,7 +3961,6 @@
   /* ——— init ——— */
   renderLinkExamples();
   renderSearchStatus("Найдите видео на YouTube", "Введите запрос выше. Покажем обложки, авторов и длительность — выбирайте и смотрите.");
-  setSearchProvider("youtube");
   applyMediaStateToVideo();
   setVolume(state.volume, false);
   setPlaybackRate(1, false);
