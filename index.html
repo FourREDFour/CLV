@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>CLV — локальный видеоплеер</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff5c35'/%3E%3Cpath d='M25 18.5 47 32 25 45.5Z' fill='%23160b08'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+  :root{
+    --bg:#090909;
+    --bg-soft:#0d0d0e;
+    --panel:#111112;
+    --panel-2:#171718;
+    --line:rgba(243,240,233,.085);
+    --line-strong:rgba(243,240,233,.15);
+    --text:#f3f0e9;
+    --muted:#96969b;
+    --faint:#68686e;
+    --accent:#ff5c35;
+    --accent-soft:rgba(255,92,53,.12);
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --sub-scale:1;
+    --radius:15px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;min-height:100vh;background:var(--bg);color:var(--text);
+    font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(900px 520px at 8% -12%,rgba(255,92,53,.085),transparent 65%),
+      radial-gradient(900px 560px at 99% 10%,rgba(96,112,255,.045),transparent 65%),
+      linear-gradient(180deg,#0a0a0a 0%,#080809 100%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.022;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:180px 180px;
+  }
+  button,a,input{ -webkit-tap-highlight-color:transparent }
+  button{font-family:var(--sans)}
+  button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{
+    outline:2px solid var(--accent);outline-offset:3px;
+  }
+  ::selection{background:rgba(255,92,53,.32);color:#fff}
+  .icon{width:18px;height:18px;display:block;flex:none}
+  .icon-sm{width:15px;height:15px;display:block;flex:none}
+  .page{position:relative;z-index:2;width:100%;max-width:1540px;margin:0 auto;padding:0 30px}
+
+  /* ——— header ——— */
+  .topbar{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line);position:relative;z-index:40}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);flex:none}
+  .brand-mark{
+    width:37px;height:37px;border-radius:10px;background:var(--accent);color:#160b08;
+    display:grid;place-items:center;position:relative;
+    box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 8px 26px rgba(255,92,53,.18);
+  }
+  .brand-mark svg{width:17px;height:17px;margin-left:2px;fill:currentColor}
+  .brand-word{font-weight:650;font-size:19px;letter-spacing:-.045em;line-height:1;display:flex;align-items:flex-start;gap:3px}
+  .brand-word i{width:4px;height:4px;border-radius:50%;background:var(--accent);display:inline-block;font-style:normal;margin-top:1px}
+  .brand-tag{font-size:8px;line-height:1;font-family:var(--mono);letter-spacing:.19em;text-transform:uppercase;color:var(--faint);margin-top:6px}
+  .topnav{display:flex;align-items:center;gap:2px;padding:4px;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:999px}
+  .topnav button,.topnav a{
+    appearance:none;border:0;background:transparent;color:var(--muted);text-decoration:none;
+    font-size:11.5px;line-height:1;padding:8px 15px;border-radius:999px;cursor:pointer;
+    transition:color .2s,background .2s;white-space:nowrap;
+  }
+  .topnav button:hover,.topnav a:hover{color:var(--text)}
+  .topnav .active{background:rgba(255,255,255,.075);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
+  .top-actions{display:flex;align-items:center;gap:9px;flex:none}
+  .local-status{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:5px}
+  .local-status i{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(255,92,53,.09)}
+  .btn-open{
+    height:38px;padding:0 15px;border-radius:9px;border:1px solid rgba(255,92,53,.32);
+    background:var(--accent);color:#180b07;display:flex;align-items:center;gap:8px;
+    font-weight:600;font-size:11.5px;cursor:pointer;transition:transform .18s,filter .18s;
+    box-shadow:0 6px 20px rgba(255,92,53,.1);
+  }
+  .btn-open:hover{filter:brightness(1.07);transform:translateY(-1px)}
+  .btn-open .icon{width:14px;height:14px}
+  .icon-button{
+    width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);
+    border-radius:9px;background:rgba(255,255,255,.025);color:var(--muted);cursor:pointer;
+    transition:color .2s,border-color .2s,background .2s;
+  }
+  .icon-button:hover{color:var(--text);border-color:var(--line-strong);background:rgba(255,255,255,.05)}
+
+  /* ——— main layout ——— */
+  .main{display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:26px;align-items:start;padding:30px 0 0}
+  .stage-col{min-width:0}
+  .nowbar{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;min-height:57px;margin-bottom:15px}
+  .kicker{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:8.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--faint);flex-wrap:wrap}
+  .kicker .live{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(255,92,53,.085)}
+  .kicker .slash{color:#343436}
+  .kicker .k-index{color:#a7a7ac}
+  .title-line{display:flex;align-items:baseline;gap:11px;margin:7px 0 0;min-width:0}
+  h1{font-size:clamp(25px,2.7vw,34px);line-height:1.05;margin:0;font-weight:550;letter-spacing:-.045em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .title-alt{font-family:var(--mono);font-size:9.5px;letter-spacing:.02em;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nowbar-meta{display:flex;align-items:center;gap:6px;padding-bottom:4px;flex:none}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px solid var(--line);
+    border-radius:6px;background:rgba(255,255,255,.022);font-family:var(--mono);font-size:8.5px;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;
+  }
+  .chip .tiny-dot{width:3px;height:3px;border-radius:50%;background:var(--faint)}
+  .chip.accent{color:#ff9478;border-color:rgba(255,92,53,.2);background:rgba(255,92,53,.055)}
+
+  /* ——— video stage ——— */
+  .stage-wrap{position:relative}
+  .player-stage{
+    position:relative;isolation:isolate;width:100%;aspect-ratio:16/9;overflow:hidden;
+    border-radius:18px;background:#030303;border:1px solid rgba(255,255,255,.11);
+    box-shadow:0 32px 75px -26px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.35);
+    user-select:none;
+  }
+  .player-stage video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#050505;object-fit:contain;z-index:1}
+  .stage-fallback{
+    position:absolute;inset:0;z-index:0;background:
+      radial-gradient(ellipse at 50% 25%,#2a211d 0%,transparent 60%),
+      linear-gradient(145deg,#111 0%,#070707 100%);
+    display:flex;align-items:center;justify-content:center;color:#3a3a3d;
+  }
+  .stage-fallback svg{width:46px;height:46px;opacity:.5}
+  .stage-top{
+    position:absolute;left:0;right:0;top:0;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;
+    gap:10px;padding:15px 16px 38px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.18) 55%,transparent 100%);
+    transition:opacity .28s ease;
+  }
+  .file-label{
+    display:flex;align-items:center;gap:7px;min-width:0;max-width:60%;padding:6px 9px;
+    border:1px solid rgba(255,255,255,.12);border-radius:6px;background:rgba(10,10,11,.42);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    font-family:var(--mono);font-size:8.5px;letter-spacing:.02em;color:rgba(255,255,255,.77);
+    pointer-events:auto;cursor:default;
+  }
+  .file-label i{width:4px;height:4px;border-radius:50%;background:var(--accent);flex:none}
+  .file-label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stage-badges{display:flex;align-items:center;gap:5px;flex:none;pointer-events:auto}
+  .v-badge{
+    height:22px;padding:0 7px;display:inline-flex;align-items:center;gap:4px;border-radius:4px;
+    border:1px solid rgba(255,255,255,.13);background:rgba(10,10,11,.46);
+    backdrop-filter:blur(12px);font-family:var(--mono);font-size:8px;letter-spacing:.05em;color:rgba(255,255,255,.78);
+  }
+  .v-badge.cc-on{color:#ff9a80;border-color:rgba(255,92,53,.4);background:rgba(255,92,53,.1)}
+  .center-play{
+    position:absolute;left:50%;top:50%;z-index:7;width:76px;height:76px;border-radius:50%;
+    transform:translate(-50%,-50%) scale(.88);display:grid;place-items:center;
+    border:1px solid rgba(255,255,255,.65);background:rgba(247,244,237,.94);color:#111;
+    cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s,background .2s;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .center-play::before{
+    content:"";position:absolute;inset:-9px;border:1px solid rgba(255,255,255,.15);border-radius:50%;
+  }
+  .center-play svg{width:24px;height:24px;margin-left:4px;fill:currentColor}
+  .center-play:hover{background:#fff;transform:translate(-50%,-50%) scale(.94)}
+  .player-stage.is-paused .center-play{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .buffering{
+    position:absolute;left:50%;top:50%;z-index:7;width:36px;height:36px;margin:-18px 0 0 -18px;
+    border-radius:50%;border:2px solid rgba(255,255,255,.18);border-top-color:var(--accent);
+    animation:spin .75s linear infinite;opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .18s,visibility .18s;filter:drop-shadow(0 2px 7px rgba(0,0,0,.45));
+  }
+  .player-stage.is-buffering .buffering{opacity:1;visibility:visible}
+  .player-stage.is-buffering .center-play{opacity:0;pointer-events:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .sub-overlay{
+    position:absolute;z-index:5;left:7%;right:7%;bottom:94px;display:flex;justify-content:center;
+    text-align:center;pointer-events:none;transition:bottom .28s ease,opacity .2s;
+  }
+  .sub-overlay .sub-inner{
+    display:inline;max-width:100%;color:#fff;font-weight:500;font-size:calc(19px * var(--sub-scale));
+    line-height:1.42;background:rgba(7,7,8,.7);padding:6px 13px;border-radius:5px;
+    box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:0 1px 2px rgba(0,0,0,.9);
+    backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  }
+  .sub-overlay .sub-inner i,.sub-overlay .sub-inner em{font-style:italic}
+  .player-stage.controls-hidden:not(.is-paused) .sub-overlay{bottom:6%}
+  .player-stage.controls-hidden .stage-top{opacity:0}
+  .player-stage.is-fullscreen{border-radius:0;border:0;aspect-ratio:auto;width:100vw;height:100vh;background:#000}
+  .player-stage.is-fullscreen video{object-fit:contain}
+  .player-stage.is-fullscreen .center-play{width:88px;height:88px}
+  .player-stage.is-fullscreen .settings-pop{bottom:78px}
+
+  /* ——— controls ——— */
+  .controls{
+    position:absolute;left:0;right:0;bottom:0;z-index:8;padding:48px 14px 10px;
+    background:linear-gradient(0deg,rgba(3,3,4,.94) 0%,rgba(3,3,4,.68) 48%,rgba(3,3,4,.12) 82%,transparent 100%);
+    transition:opacity .26s ease,transform .26s ease;
+  }
+  .player-stage.controls-hidden:not(.is-paused) .controls{opacity:0;transform:translateY(7px);pointer-events:none}
+  .timeline{position:relative;padding:8px 0 7px;cursor:pointer;touch-action:none}
+  .timeline-track{height:3px;border-radius:99px;background:rgba(255,255,255,.22);position:relative;overflow:visible}
+  .timeline-buffered,.timeline-played{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px}
+  .timeline-buffered{background:rgba(255,255,255,.22)}
+  .timeline-played{background:var(--accent);box-shadow:0 0 12px rgba(255,92,53,.22)}
+  .timeline-thumb{
+    position:absolute;left:0;top:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;
+    background:#fff;transform:translateY(-50%) scale(0);transition:transform .16s;z-index:2;
+    box-shadow:0 0 0 4px rgba(255,92,53,.2),0 1px 5px rgba(0,0,0,.5);
+  }
+  .timeline:hover .timeline-thumb,.timeline.dragging .timeline-thumb{transform:translateY(-50%) scale(1)}
+  .timeline-hover{
+    position:absolute;bottom:18px;left:0;transform:translateX(-50%);padding:4px 6px;border-radius:4px;
+    background:#1e1e20;border:1px solid rgba(255,255,255,.12);font-family:var(--mono);font-size:8px;
+    color:#fff;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .12s;
+  }
+  .timeline:hover .timeline-hover{opacity:1}
+  .controls-row{display:flex;align-items:center;gap:3px;min-width:0;color:#fff}
+  .player-btn{
+    appearance:none;border:0;background:transparent;color:rgba(255,255,255,.77);width:32px;height:32px;
+    border-radius:7px;display:grid;place-items:center;cursor:pointer;flex:none;position:relative;
+    transition:background .16s,color .16s;
+  }
+  .player-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+  .player-btn .icon{width:18px;height:18px}
+  .play-toggle{
+    width:34px;height:34px;border-radius:50%;background:#f5f2eb;color:#0c0c0d;margin-right:3px;
+    transition:background .18s,transform .18s;
+  }
+  .play-toggle:hover{background:#fff;color:#000;transform:scale(1.03)}
+  .play-toggle .icon{width:17px;height:17px;fill:currentColor}
+  .skip-btn .skip-num{
+    position:absolute;font-family:var(--mono);font-size:6.5px;font-weight:500;letter-spacing:-.04em;
+    left:50%;top:52%;transform:translate(-50%,-50%);pointer-events:none;color:currentColor;
+  }
+  .skip-btn .icon{width:21px;height:21px}
+  .volume-group{display:flex;align-items:center;gap:2px;margin-left:2px}
+  .volume-slider{
+    -webkit-appearance:none;appearance:none;width:58px;height:3px;border-radius:99px;outline:0;cursor:pointer;
+    background:linear-gradient(to right,#fff var(--vol,100%),rgba(255,255,255,.24) var(--vol,100%));
+  }
+  .volume-slider::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;border-radius:50%;background:#fff;opacity:0;transition:opacity .15s;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .volume-slider::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:#fff;opacity:0;transition:opacity .15s}
+  .volume-group:hover .volume-slider::-webkit-slider-thumb{opacity:1}
+  .volume-group:hover .volume-slider::-moz-range-thumb{opacity:1}
+  .timecode{font-family:var(--mono);font-size:10.5px;letter-spacing:0;color:rgba(255,255,255,.53);white-space:nowrap;margin-left:7px;font-variant-numeric:tabular-nums}
+  .timecode b{color:rgba(255,255,255,.92);font-weight:400}
+  .timecode .dur{color:rgba(255,255,255,.42)}
+  .control-spacer{flex:1;min-width:5px}
+  .speeds-label{
+    font-family:var(--mono);font-size:8px;color:rgba(255,255,255,.72);padding:0 5px;cursor:pointer;
+    height:24px;display:none;align-items:center;border-radius:4px;background:rgba(255,255,255,.08);
+  }
+  .cc-btn.is-on{color:#ff8765;background:rgba(255,92,53,.13)}
+  .cc-btn.has-subs::after{content:"";position:absolute;right:4px;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+  .player-btn[hidden]{display:none}
+
+  /* ——— settings popover ——— */
+  .settings-pop{
+    position:absolute;right:14px;bottom:62px;width:282px;max-height:calc(100% - 90px);overflow:auto;
+    background:rgba(18,18,20,.97);border:1px solid rgba(255,255,255,.13);border-radius:12px;
+    box-shadow:0 24px 65px rgba(0,0,0,.66);z-index:20;padding:14px;
+    opacity:0;visibility:hidden;transform:translateY(8px) scale(.985);transform-origin:bottom right;
+    transition:opacity .18s,transform .18s,visibility .18s;
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);cursor:default;
+  }
+  .settings-pop.open{opacity:1;visibility:visible;transform:none}
+  .settings-pop::-webkit-scrollbar,.modal-card::-webkit-scrollbar{width:4px}
+  .settings-pop::-webkit-scrollbar-thumb,.modal-card::-webkit-scrollbar-thumb{background:#333;border-radius:9px}
+  .settings-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+  .settings-title{font-size:11.5px;font-weight:550;display:flex;align-items:center;gap:7px}
+  .settings-title i{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  .settings-sub{font-family:var(--mono);font-size:7.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+  .setting-group{padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .setting-group:first-of-type{border-top:0;margin-top:3px}
+  .setting-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .setting-label{font-size:10px;color:var(--muted)}
+  .setting-value{font-family:var(--mono);font-size:8px;color:#d5d5d7}
+  .segmented{display:flex;gap:2px;padding:3px;border-radius:6px;background:#0a0a0b;border:1px solid rgba(255,255,255,.08);margin-top:7px}
+  .segmented button{
+    appearance:none;flex:1;border:0;border-radius:4px;background:transparent;color:var(--faint);
+    font-family:var(--mono);font-size:8.5px;height:23px;cursor:pointer;transition:.15s;padding:0;
+  }
+  .segmented button:hover{color:#fff}
+  .segmented button.active{color:var(--text);background:rgba(255,255,255,.095)}
+  .switch{
+    appearance:none;border:0;width:29px;height:16px;border-radius:99px;background:#353538;position:relative;
+    cursor:pointer;flex:none;transition:background .2s;padding:0;
+  }
+  .switch::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#87878c;transition:transform .2s,background .2s}
+  .switch.on{background:var(--accent)}
+  .switch.on::after{transform:translateX(13px);background:#fff}
+  .switch:disabled{opacity:.35;cursor:not-allowed}
+  .offset-row{display:flex;align-items:center;gap:7px}
+  .offset-btn{
+    width:24px;height:24px;border-radius:4px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);
+    color:var(--muted);display:grid;place-items:center;cursor:pointer;font-size:14px;line-height:1;padding:0;
+  }
+  .offset-btn:hover{color:#fff;border-color:rgba(255,255,255,.23)}
+  .offset-val{min-width:36px;text-align:center;font-family:var(--mono);font-size:8.5px;color:#ddd}
+  .source-note{font-size:8.5px;line-height:1.55;color:var(--faint);padding-top:9px;border-top:1px solid rgba(255,255,255,.07);margin-top:1px}
+  .source-note b{color:var(--muted);font-weight:450}
+
+  /* ——— under player ——— */
+  .underbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 2px 0;min-height:46px}
+  .media-meta{display:flex;align-items:center;gap:11px;min-width:0}
+  .meta-index{
+    width:27px;height:27px;border-radius:6px;border:1px solid rgba(255,92,53,.2);background:rgba(255,92,53,.06);
+    display:grid;place-items:center;font-family:var(--mono);font-size:8.5px;color:#ff8b6c;flex:none;
+  }
+  .meta-copy{min-width:0}
+  .meta-title{font-size:11px;font-weight:500;color:#d5d2cc;display:flex;align-items:center;gap:7px}
+  .meta-title .verified{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.1);display:inline-grid;place-items:center;color:#9d9d9f;flex:none}
+  .meta-title .verified svg{width:6px;height:6px}
+  .meta-line{font-family:var(--mono);font-size:8px;letter-spacing:.025em;color:var(--faint);margin-top:3px;display:flex;gap:5px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta-line .sep{color:#3c3c3f}
+  .meta-line a{color:#8d8d92;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);transition:color .15s}
+  .meta-line a:hover{color:#fff}
+  .under-right{display:flex;align-items:center;gap:11px;flex:none}
+  .privacy-mini{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--faint)}
+  .privacy-mini svg{color:#77777c}
+  .quick-keys{display:flex;align-items:center;gap:7px;border-left:1px solid var(--line);padding-left:12px}
+  .quick-keys span{font-size:9px;color:var(--faint);white-space:nowrap}
+  kbd{
+    display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:4px;
+    border:1px solid rgba(255,255,255,.12);border-bottom-color:rgba(255,255,255,.2);
+    background:rgba(255,255,255,.035);color:#a9a9ad;font-family:var(--mono);font-size:7.5px;
+    box-shadow:0 1px 0 rgba(0,0,0,.2);
+  }
+
+  /* ——— sidebar ——— */
+  .side{min-width:0;display:flex;flex-direction:column;gap:12px;position:sticky;top:16px;align-self:stretch}
+  .side .keys-card{margin-top:auto}
+  .panel{border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.031),rgba(255,255,255,.014));overflow:hidden}
+  .panel-head{height:43px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 14px;border-bottom:1px solid var(--line)}
+  .panel-title{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:500;letter-spacing:.015em}
+  .panel-title .count{
+    min-width:17px;height:15px;padding:0 4px;border-radius:3px;display:inline-grid;place-items:center;
+    border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);font-family:var(--mono);
+    font-size:7px;color:#87878c;letter-spacing:0;font-weight:400;
+  }
+  .panel-action{
+    width:24px;height:24px;display:grid;place-items:center;border:0;background:transparent;color:var(--faint);
+    border-radius:4px;cursor:pointer;transition:.15s;
+  }
+  .panel-action:hover{color:#fff;background:rgba(255,255,255,.075)}
+  .playlist{padding:5px}
+  .track{
+    appearance:none;border:1px solid transparent;background:transparent;color:var(--text);width:100%;
+    display:grid;grid-template-columns:57px minmax(0,1fr) 15px;align-items:center;gap:9px;
+    padding:6px 7px;border-radius:7px;text-align:left;cursor:pointer;transition:background .16s,border-color .16s;
+  }
+  .track:hover{background:rgba(255,255,255,.04)}
+  .track.is-active{background:rgba(255,255,255,.065);border-color:rgba(255,255,255,.055)}
+  .track-thumb{width:57px;height:35px;border-radius:4px;overflow:hidden;position:relative;background:#1e1e20;flex:none;border:1px solid rgba(255,255,255,.075)}
+  .track-thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.76;transition:opacity .2s,transform .3s}
+  .track:hover .track-thumb img{opacity:.95;transform:scale(1.035)}
+  .track.is-active .track-thumb img{opacity:1}
+  .track-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.25),transparent 60%);pointer-events:none}
+  .thumb-num{position:absolute;left:4px;bottom:3px;z-index:2;font-family:var(--mono);font-size:6.5px;color:rgba(255,255,255,.74);text-shadow:0 1px 2px #000}
+  .thumb-play{
+    position:absolute;left:50%;top:50%;z-index:2;width:16px;height:16px;border-radius:50%;
+    transform:translate(-50%,-50%);background:rgba(8,8,9,.68);backdrop-filter:blur(3px);
+    display:grid;place-items:center;opacity:0;transition:opacity .16s;
+  }
+  .thumb-play svg{width:7px;height:7px;fill:#fff;margin-left:1px}
+  .track:hover .thumb-play{opacity:1}
+  .track.is-active .thumb-play{opacity:0}
+  .track-copy{min-width:0;display:block}
+  .track-name{display:block;font-size:11.5px;font-weight:450;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfccc6}
+  .track.is-active .track-name{color:#f8f5ee;font-weight:500}
+  .track-sub{display:flex;align-items:center;gap:5px;margin-top:3px;font-family:var(--mono);font-size:7.5px;letter-spacing:.01em;color:#626267;white-space:nowrap;overflow:hidden}
+  .track-sub .dot{width:2.5px;height:2.5px;border-radius:50%;background:#4a4a4e;flex:none}
+  .track-sub .track-local{color:#ff8e6f;overflow:hidden;text-overflow:ellipsis}
+  .eq{height:11px;display:none;align-items:flex-end;gap:2px;justify-self:end;padding-right:1px}
+  .track.is-active .eq{display:flex}
+  .eq i{width:2px;border-radius:1px;background:var(--accent);animation:eqb .9s ease-in-out infinite alternate;transform-origin:bottom}
+  .eq i:nth-child(1){height:5px;animation-delay:-.4s}
+  .eq i:nth-child(2){height:10px;animation-delay:-.7s}
+  .eq i:nth-child(3){height:7px;animation-delay:-.2s}
+  .player-stage.paused-global .eq i,.eq.paused i{animation-play-state:paused;opacity:.5}
+  @keyframes eqb{0%{transform:scaleY(.35)}100%{transform:scaleY(1)}}
+  .add-file{
+    appearance:none;width:calc(100% - 12px);margin:2px 6px 6px;height:32px;border:1px dashed rgba(255,255,255,.13);
+    border-radius:6px;background:rgba(255,255,255,.012);color:#77777d;font-size:9.5px;display:flex;
+    align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:.16s;
+  }
+  .add-file:hover{color:#ddd;border-color:rgba(255,92,53,.35);background:rgba(255,92,53,.035)}
+  .add-file .icon{width:12px;height:12px}
+
+  /* subtitles panel */
+  .sub-body{padding:11px 12px 12px}
+  .sub-empty-icon{
+    width:33px;height:27px;border:1px solid rgba(255,255,255,.12);border-radius:4px;
+    display:flex;align-items:center;justify-content:center;gap:3px;color:#76767b;background:rgba(255,255,255,.02);
+    margin-bottom:9px;font-family:var(--mono);font-size:7px;
+  }
+  .sub-empty-icon i{width:10px;height:1px;background:#5f5f64;position:relative}
+  .sub-empty-icon i::after{content:"";position:absolute;left:1px;top:2px;width:6px;height:1px;background:#5f5f64}
+  .sub-empty h3{margin:0;font-size:10.5px;font-weight:500;color:#d2cfca;letter-spacing:.005em}
+  .sub-empty p{margin:4px 0 0;font-size:9px;line-height:1.55;color:#74747a}
+  .sub-upload{
+    appearance:none;width:100%;height:31px;margin-top:10px;border:1px solid rgba(255,255,255,.12);
+    border-radius:5px;background:rgba(255,255,255,.035);color:#c4c1bb;font-size:9.5px;
+    display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:.16s;
+  }
+  .sub-upload:hover{border-color:rgba(255,92,53,.42);color:#fff;background:rgba(255,92,53,.055)}
+  .sub-upload .icon{width:12px;height:12px}
+  .sub-demo{
+    appearance:none;border:0;background:transparent;width:100%;padding:7px 0 0;color:#66666b;font-size:8.5px;
+    cursor:pointer;text-align:center;transition:color .15s;
+  }
+  .sub-demo:hover{color:#ff9579}
+  .sub-file{
+    display:flex;align-items:center;gap:8px;padding:8px;border:1px solid rgba(255,255,255,.095);
+    border-radius:6px;background:rgba(255,255,255,.028);min-width:0;
+  }
+  .sub-file-icon{
+    width:29px;height:29px;border-radius:4px;background:rgba(255,92,53,.12);border:1px solid rgba(255,92,53,.2);
+    display:grid;place-items:center;flex:none;color:#ff8a6b;font-family:var(--mono);font-size:7px;font-weight:500;
+  }
+  .sub-file-info{min-width:0;flex:1}
+  .sub-file-name{font-size:9.5px;color:#dedbd5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:450}
+  .sub-file-meta{font-family:var(--mono);font-size:7px;color:#74747a;margin-top:3px;display:flex;align-items:center;gap:4px}
+  .sub-file-meta .ok{width:4px;height:4px;border-radius:50%;background:#ff6d48}
+  .sub-file-del{appearance:none;border:0;background:transparent;color:#646469;width:20px;height:20px;display:grid;place-items:center;cursor:pointer;border-radius:3px;flex:none}
+  .sub-file-del:hover{color:#fff;background:rgba(255,255,255,.07)}
+  .sub-file-del .icon{width:11px;height:11px}
+  .sub-sub-actions{display:flex;gap:5px;margin-top:7px}
+  .sub-small-btn{
+    appearance:none;flex:1;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);
+    color:#99999e;font-size:8.5px;border-radius:4px;height:25px;cursor:pointer;transition:.15s;
+  }
+  .sub-small-btn:hover{color:#fff;border-color:rgba(255,255,255,.2)}
+  .offset-controls{
+    display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.075);
+    margin-top:9px;padding-top:8px;gap:5px;
+  }
+  .offset-controls > span{font-size:8px;color:#696970}
+  .sub-sub-actions + .offset-controls{margin-top:8px}
+  .loaded-hidden{display:none}
+  .sub-toggle{display:flex;align-items:center;gap:6px}
+
+  .keys-card{
+    appearance:none;width:100%;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;
+    border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.018);padding:10px 11px;color:var(--text);
+    transition:.16s;
+  }
+  .keys-card:hover{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.14)}
+  .keys-icon{width:27px;height:27px;border-radius:5px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);display:grid;place-items:center;color:#8b8b90;flex:none}
+  .keys-icon .icon{width:13px;height:13px}
+  .keys-copy{flex:1;min-width:0}
+  .keys-copy strong{display:block;font-size:9.5px;font-weight:450;color:#a9a6a1;line-height:1.35}
+  .keys-copy small{display:block;font-size:8px;color:#5e5e64;margin-top:2px;line-height:1.4}
+  .keys-card .chev{color:#505056;flex:none}
+  .keys-card .icon-sm{width:12px;height:12px}
+
+  /* ——— link source panel ——— */
+  .link-panel{position:relative;overflow:hidden}
+  .link-panel::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:1px;z-index:2;
+    background:linear-gradient(90deg,transparent,rgba(255,92,53,.55),transparent);
+  }
+  .panel-badge{
+    height:18px;display:inline-flex;align-items:center;gap:4px;padding:0 6px;border-radius:3px;
+    border:1px solid rgba(255,92,53,.19);background:rgba(255,92,53,.055);font-family:var(--mono);
+    font-size:6.5px;letter-spacing:.09em;text-transform:uppercase;color:#d78b77;
+  }
+  .link-body{padding:12px}
+  .link-intro{margin:0 1px 9px;font-size:9.5px;line-height:1.5;color:#85858b}
+  .link-intro b{color:#c7c3bd;font-weight:450}
+  .link-form{display:flex;flex-direction:column;gap:6px}
+  .url-field{
+    position:relative;display:flex;align-items:center;gap:7px;height:37px;min-width:0;
+    border:1px solid rgba(255,255,255,.13);border-radius:7px;background:#0a0a0b;
+    padding:0 8px;transition:border-color .18s,box-shadow .18s,background .18s;
+  }
+  .url-field:focus-within{border-color:rgba(255,92,53,.6);background:#0c0b0b;box-shadow:0 0 0 3px rgba(255,92,53,.075)}
+  .url-field.is-invalid{border-color:rgba(255,92,92,.5)}
+  .url-field .url-icon{width:13px;height:13px;color:#66666c;flex:none;transition:color .18s}
+  .url-field:focus-within .url-icon{color:var(--accent)}
+  .url-field input{
+    border:0;outline:0;background:transparent;min-width:0;flex:1;width:100%;
+    color:#eeeae3;font-family:var(--sans);font-size:10.5px;line-height:1;letter-spacing:0;
+  }
+  .url-field input::placeholder{color:#5f5f66}
+  .url-clear{
+    appearance:none;width:18px;height:18px;display:grid;place-items:center;flex:none;border:0;
+    border-radius:3px;background:rgba(255,255,255,.07);color:#8e8e94;cursor:pointer;padding:0;
+    transition:.15s;
+  }
+  .url-clear:hover{background:rgba(255,255,255,.14);color:#fff}
+  .url-clear .icon{width:9px;height:9px}
+  .link-go{
+    appearance:none;height:33px;border:1px solid rgba(255,92,53,.35);border-radius:6px;
+    background:var(--accent);color:#1a0c08;font-size:10.5px;font-weight:600;letter-spacing:-.005em;
+    display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+    transition:filter .16s,transform .16s;box-shadow:0 5px 16px rgba(255,92,53,.09);
+  }
+  .link-go:hover{filter:brightness(1.08)}
+  .link-go:active{transform:translateY(1px)}
+  .link-go .icon{width:11px;height:11px;fill:currentColor}
+  .link-hint{
+    display:flex;align-items:flex-start;gap:5px;margin:7px 1px 0;min-height:12px;
+    font-family:var(--mono);font-size:7.5px;line-height:1.45;color:#5f5f65;transition:color .15s;
+  }
+  .link-hint i{width:3px;height:3px;border-radius:50%;background:#5a5a60;flex:none;margin-top:4px;transition:.15s}
+  .link-hint.ok{color:#c9a597}
+  .link-hint.ok i{background:var(--accent);box-shadow:0 0 0 2px rgba(255,92,53,.1)}
+  .link-hint.error{color:#ff8b8b}
+  .link-hint.error i{background:#ff5d5d}
+  .examples-head{
+    display:flex;align-items:center;gap:7px;margin:11px 1px 6px;
+    font-family:var(--mono);font-size:7px;letter-spacing:.11em;text-transform:uppercase;color:#606066;
+  }
+  .examples-head::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.07),transparent)}
+  .link-examples{display:flex;flex-direction:column;gap:4px}
+  .link-example{
+    appearance:none;display:grid;grid-template-columns:26px minmax(0,1fr) 12px;align-items:center;gap:8px;
+    width:100%;padding:6px;border:1px solid rgba(255,255,255,.045);border-radius:6px;
+    background:rgba(255,255,255,.023);color:var(--text);text-align:left;cursor:pointer;
+    transition:background .16s,border-color .16s;
+  }
+  .link-example:hover{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.11)}
+  .link-example .arrow{width:11px;height:11px;color:#505057;transition:color .16s,transform .16s}
+  .link-example:hover .arrow{color:var(--accent);transform:translateX(1px)}
+  .provider-icon{
+    width:26px;height:26px;display:grid;place-items:center;border-radius:5px;border:1px solid;
+    font-family:var(--mono);font-size:7.5px;font-weight:600;letter-spacing:-.04em;line-height:1;
+  }
+  .provider-icon svg{width:12px;height:12px;fill:currentColor}
+  .pi-youtube{color:#ff7d8c;background:rgba(255,60,84,.1);border-color:rgba(255,60,84,.2)}
+  .pi-rutube{color:#e9e4dc;background:rgba(244,240,232,.065);border-color:rgba(244,240,232,.14)}
+  .pi-vk{color:#91baff;background:rgba(76,139,245,.11);border-color:rgba(76,139,245,.22)}
+  .link-example-copy{min-width:0;display:block}
+  .link-example-name{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:450;color:#d1cec8;line-height:1.3}
+  .link-example-name em{
+    font-style:normal;font-family:var(--mono);font-size:6px;letter-spacing:.06em;text-transform:uppercase;
+    color:#66666d;border:1px solid rgba(255,255,255,.08);border-radius:2px;padding:1px 3px;line-height:1.2;
+  }
+  .link-example-url{
+    display:block;margin-top:2px;font-family:var(--mono);font-size:7.2px;line-height:1.35;
+    color:#66666d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em;
+  }
+  .link-example:hover .link-example-url{color:#9b988f}
+  .link-note{
+    display:flex;align-items:flex-start;gap:5px;margin-top:8px;padding-top:8px;
+    border-top:1px solid rgba(255,255,255,.065);font-size:7.8px;line-height:1.55;color:#5e5e65;
+  }
+  .link-note .icon-sm{width:10px;height:10px;margin-top:1px;color:#77777d;flex:none}
+  .link-note button{
+    appearance:none;border:0;background:transparent;color:#a8a49d;font-family:var(--sans);
+    font-size:7.8px;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:0;
+  }
+  .link-note button:hover{color:var(--accent)}
+  .sub-panel-head-note{font-family:var(--mono);font-size:6.5px;letter-spacing:.06em;text-transform:uppercase;color:#5d5d63}
+  .sub-external-note{
+    display:flex;align-items:flex-start;gap:6px;padding:8px;margin-bottom:9px;border-radius:5px;
+    background:rgba(255,92,53,.055);border:1px solid rgba(255,92,53,.15);color:#b49388;
+    font-size:8.5px;line-height:1.55;
+  }
+  .sub-external-note .icon-sm{width:11px;height:11px;margin-top:1px;flex:none;color:#ff8f71}
+
+  /* ——— embedded sources ——— */
+  .embed-layer{position:absolute;inset:0;z-index:1;display:none;background:#050505}
+  .embed-layer iframe{width:100%;height:100%;display:block;border:0;background:#050505}
+  .player-stage.embed-active .embed-layer{display:block}
+  .player-stage.embed-active #video{display:none}
+  .player-stage.embed-active .stage-fallback,.player-stage.embed-active .center-play,
+  .player-stage.embed-active .controls,.player-stage.embed-active .sub-overlay{display:none!important}
+  .player-stage.embed-active .stage-top{opacity:1!important;transform:none!important}
+  .player-stage.embed-active.is-fullscreen .stage-top{background:linear-gradient(180deg,rgba(0,0,0,.55),transparent)}
+  .embed-action{
+    appearance:none;height:22px;display:none;align-items:center;gap:4px;padding:0 7px;border-radius:4px;
+    border:1px solid rgba(255,255,255,.16);background:rgba(10,10,11,.55);color:rgba(255,255,255,.88);
+    backdrop-filter:blur(12px);font-size:8px;cursor:pointer;transition:.16s;
+  }
+  .embed-action:hover{background:rgba(255,255,255,.15);color:#fff}
+  .embed-action .icon-sm{width:10px;height:10px}
+  .player-stage.embed-active .embed-action:not([hidden]){display:inline-flex}
+  .embed-actions{display:flex;gap:6px;align-items:center}
+  .under-action{
+    appearance:none;height:29px;display:inline-flex;align-items:center;gap:5px;padding:0 9px;
+    border:1px solid rgba(255,255,255,.11);border-radius:5px;background:rgba(255,255,255,.028);
+    color:#a0a0a5;font-size:8.5px;cursor:pointer;transition:.16s;white-space:nowrap;
+  }
+  .under-action:hover{color:#fff;border-color:rgba(255,255,255,.21);background:rgba(255,255,255,.05)}
+  .under-action.primary{color:#ff9a80;border-color:rgba(255,92,53,.26);background:rgba(255,92,53,.06)}
+  .under-action.primary:hover{background:rgba(255,92,53,.12);color:#ffb6a1}
+  .under-action .icon-sm{width:11px;height:11px}
+  .embed-source-note{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:7px;letter-spacing:.07em;text-transform:uppercase;color:#66666d;white-space:nowrap}
+  .embed-source-note i{width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(255,92,53,.08)}
+
+  /* ——— footer ——— */
+  .footer{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);margin-top:22px;padding:16px 0 22px;font-family:var(--mono);font-size:8px;letter-spacing:.015em;color:#5a5a60}
+  .footer-left{display:flex;align-items:center;gap:9px}
+  .footer-dot{width:4px;height:4px;border-radius:50%;background:#55555b}
+  .footer-a{color:#8a8a90;text-decoration:none;transition:color .15s;border:0;background:transparent;font-family:var(--mono);font-size:8px;cursor:pointer;padding:0}
+  .footer-a:hover{color:#fff}
+  .footer-mid{display:flex;gap:17px;align-items:center}
+  .footer-right{display:flex;align-items:center;gap:5px;color:#4c4c52}
+
+  /* ——— overlays / modal / toast ——— */
+  .drop-overlay{
+    position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:rgba(9,9,10,.82);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+    opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s;pointer-events:none;border-radius:17px;
+  }
+  .drop-overlay::before{content:"";position:absolute;inset:10px;border:1px dashed rgba(255,92,53,.44);border-radius:10px}
+  .player-stage.dragover .drop-overlay{opacity:1;visibility:visible}
+  .drop-icon{width:47px;height:47px;border-radius:50%;border:1px solid rgba(255,92,53,.3);background:rgba(255,92,53,.11);display:grid;place-items:center;color:#ff8a6b;margin-bottom:12px}
+  .drop-icon .icon{width:20px;height:20px}
+  .drop-title{font-size:14px;font-weight:500;color:#f4f1ea}
+  .drop-sub{font-size:9.5px;color:#85858b;margin-top:5px}
+  .drop-formats{display:flex;gap:5px;margin-top:13px}
+  .drop-formats span{font-family:var(--mono);font-size:7px;letter-spacing:.07em;padding:4px 6px;border:1px solid rgba(255,255,255,.11);border-radius:3px;color:#74747a}
+
+  .toast{
+    position:fixed;z-index:10000;left:50%;bottom:25px;transform:translate(-50%,16px);
+    display:flex;align-items:center;gap:9px;max-width:calc(100vw - 32px);padding:10px 14px;
+    border:1px solid rgba(255,255,255,.13);border-radius:8px;background:rgba(24,24,26,.96);
+    box-shadow:0 15px 45px rgba(0,0,0,.5);backdrop-filter:blur(20px);
+    font-size:10.5px;color:#ddd9d2;opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .22s,transform .22s,visibility .22s;
+  }
+  .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  .toast .toast-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 3px rgba(255,92,53,.1)}
+  .toast.error .toast-dot{background:#ff4d4d;box-shadow:0 0 0 3px rgba(255,77,77,.1)}
+
+  .modal{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+  .modal.open{opacity:1;visibility:visible}
+  .modal-card{
+    width:min(580px,100%);max-height:min(86vh,620px);overflow:auto;border:1px solid rgba(255,255,255,.13);
+    border-radius:14px;background:#121214;box-shadow:0 30px 90px rgba(0,0,0,.6);padding:22px;
+    transform:translateY(8px);transition:transform .2s;
+  }
+  .modal.open .modal-card{transform:none}
+  .modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:16px}
+  .modal-kicker{font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:#75757b;margin-bottom:5px}
+  .modal-title{margin:0;font-size:20px;font-weight:500;letter-spacing:-.035em}
+  .modal-close{appearance:none;width:27px;height:27px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.1);border-radius:5px;background:rgba(255,255,255,.03);color:#7e7e84;cursor:pointer;flex:none}
+  .modal-close:hover{color:#fff}
+  .modal-close .icon{width:13px;height:13px}
+  .keys-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+  .key-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.065);font-size:10.5px;color:#a3a0a0}
+  .key-row .keys{display:flex;gap:3px;align-items:center;flex:none}
+  .key-row kbd{min-width:21px;height:20px;font-size:7px}
+  .modal-about{margin-top:16px;padding-top:13px;border-top:1px solid rgba(255,255,255,.08);font-size:9.5px;line-height:1.65;color:#74747a}
+  .modal-about b{color:#b9b6b0;font-weight:450}
+
+  .reveal{animation:reveal .55s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
+
+  /* ——— responsive ——— */
+  @media(max-width:1200px){
+    .main{grid-template-columns:minmax(0,1fr) 320px;gap:22px}
+    .local-status{display:none}
+  }
+  @media(max-width:1020px){
+    .main{grid-template-columns:1fr;padding-top:24px}
+    .side{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;align-self:auto}
+    .side .link-panel{grid-column:1/-1;grid-row:auto}
+    .side .sub-panel{grid-column:1;grid-row:auto}
+    .side .keys-card{grid-column:2;grid-row:auto;margin-top:0;align-self:stretch}
+    .quick-keys{display:none}
+    .topnav button:nth-child(3){display:none}
+  }
+  @media(max-width:760px){
+    .page{padding:0 16px}
+    .topbar{height:65px;gap:12px}
+    .brand-tag{font-size:7px;letter-spacing:.13em}
+    .brand-mark{width:33px;height:33px;border-radius:8px}
+    .brand-word{font-size:17px}
+    .topnav{display:none}
+    .btn-open{padding:0 11px;font-size:10.5px;height:35px}
+    .icon-button{width:35px;height:35px}
+    .main{padding-top:20px;gap:18px}
+    .nowbar{min-height:49px;margin-bottom:11px;align-items:flex-end}
+    .nowbar-meta .chip:nth-child(n+2){display:none}
+    h1{font-size:clamp(22px,5.6vw,29px)}
+    .title-alt{font-size:8px}
+    .kicker{font-size:7.5px;gap:7px}
+    .player-stage{border-radius:12px}
+    .stage-top{padding:10px 10px 30px}
+    .file-label{font-size:7px;max-width:63%;padding:5px 7px}
+    .v-badge{height:20px;font-size:7px;padding:0 5px}
+    .center-play{width:57px;height:57px}
+    .center-play::before{inset:-7px}
+    .center-play svg{width:19px;height:19px}
+    .controls{padding:40px 8px 5px}
+    .player-btn{width:29px;height:29px}
+    .player-btn .icon{width:16px;height:16px}
+    .play-toggle{width:31px;height:31px}
+    .skip-btn .icon{width:18px;height:18px}
+    .volume-slider{width:0;opacity:0;transition:.18s}
+    .volume-group:hover .volume-slider{width:46px;opacity:1}
+    .volume-group{margin-left:0}
+    .timecode{font-size:8px;margin-left:4px}
+    .sep{display:none}
+    #pipBtn{display:none}
+    .controls-row{gap:1px}
+    .sub-overlay{bottom:68px}
+    .sub-overlay .sub-inner{font-size:calc(14px * var(--sub-scale));padding:4px 8px;line-height:1.35}
+    .settings-pop{
+      position:fixed;left:10px;right:10px;bottom:10px;width:auto;z-index:9999;
+      max-height:min(74vh,440px);padding:15px;border-radius:13px;transform-origin:bottom center;
+    }
+    .underbar{padding-top:10px}
+    .under-right{display:none}
+    .media-meta{gap:8px}
+    .meta-index{width:24px;height:24px}
+    .side{grid-template-columns:1fr}
+    .side .link-panel,.side .sub-panel{grid-column:auto;grid-row:auto}
+    .side .keys-card{grid-column:auto}
+    .footer{flex-wrap:wrap;gap:8px;margin-top:16px;padding:13px 0 18px}
+    .footer-mid{display:none}
+    .footer-right{display:none}
+    .keys-grid{grid-template-columns:1fr}
+    .drop-title{font-size:12px}
+    .drop-sub{font-size:8.5px}
+  }
+  @media(max-width:430px){
+    .brand-tag{display:none}
+    .brand-word{font-size:16px}
+    .brand-mark{width:31px;height:31px}
+    .title-line{gap:7px}
+    .title-alt{display:none}
+    .top-actions .icon-button{display:none}
+    .btn-open span{display:none}
+    .btn-open{width:35px;padding:0;justify-content:center}
+    .v-badge:nth-child(1){display:none}
+    .file-label{max-width:67%}
+    .timecode .dur{display:none}
+    .cc-btn{display:grid}
+    .timeline{padding:7px 0 5px}
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.6a1 1 0 0 1 1.53-.85l11.3 7.4a1 1 0 0 1 0 1.7L9.03 20.25a1 1 0 0 1-1.53-.85V4.6Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M3.8 12a8.2 8.2 0 1 0 2.4-5.8L3.8 8.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.8 3.8v4.8h4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 24 24"><path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.2 3.8v4.8h-4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6.2 8.8H2.8v6.4h3.4L11 19V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15 8.6a5 5 0 0 1 0 6.8M18.3 5.5a9.2 9.2 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-muted" viewBox="0 0 24 24"><path d="M11 5 6.2 8.8H2.8v6.4h3.4L11 19V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m15.2 9.3 5 5.4m0-5.4-5 5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 24 24"><rect x="2.4" y="4.6" width="19.2" height="14.8" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.65"/><path d="M10 9.6a2.5 2.5 0 1 0 0 4.8M18 9.6a2.5 2.5 0 1 0 0 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7.5h7M15.5 7.5H20M4 16.5h4.5M13 16.5h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="13" cy="7.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10.5" cy="16.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="m9.5 14.5 5-5M7.6 16.4l-1.1 1.1a3.9 3.9 0 0 1-5.5-5.5l3.3-3.3A3.9 3.9 0 0 1 9.8 8M16.4 7.6l1.1-1.1a3.9 3.9 0 0 1 5.5 5.5l-3.3 3.3A3.9 3.9 0 0 1 14.2 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8.5 3.5H5a1.5 1.5 0 0 0-1.5 1.5v3.5M15.5 3.5H19A1.5 1.5 0 0 1 20.5 5v3.5M8.5 20.5H5A1.5 1.5 0 0 1 3.5 19v-3.5M15.5 20.5H19a1.5 1.5 0 0 0 1.5-1.5v-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M3.5 8.5H7A1.5 1.5 0 0 0 8.5 7V3.5M20.5 8.5H17A1.5 1.5 0 0 1 15.5 7V3.5M3.5 15.5H7A1.5 1.5 0 0 1 8.5 17v3.5M20.5 15.5H17A1.5 1.5 0 0 0 15.5 17v3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-pip" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.65"/><rect x="12" y="11.5" width="7.5" height="6" rx="1" fill="currentColor" opacity=".9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3.8M7.2 8.2 12 3.4l4.8 4.8M4 15v3.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 4.5v15M17 4.5v15M2.5 9h4.5M2.5 15h4.5M17 9h4.5M17 15h4.5" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5.5" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 9h.01M9.3 9h.01M12.6 9h.01M15.9 9h.01M19 9h.01M6 12.4h.01M9.3 12.4h.01M12.6 12.4h.01M15.9 12.4h.01M19 12.4h.01M7.3 15.7h9.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 3.5 20.5 7 17 10.5M20 7H7.5A3.5 3.5 0 0 0 4 10.5v1M7 20.5 3.5 17 7 13.5M4 17h12.5A3.5 3.5 0 0 0 20 13.5v-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="topbar reveal">
+    <a class="brand" href="#" aria-label="CLV — на главную" id="brandHome">
+      <span class="brand-mark"><svg aria-hidden="true"><use href="#i-play"></use></svg></span>
+      <span>
+        <span class="brand-word">CLV<i></i></span>
+        <span class="brand-tag">local cinema viewer</span>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Навигация">
+      <button class="active" type="button" id="navPlayer">Плеер</button>
+      <button type="button" id="navLinks">По ссылке</button>
+      <button type="button" id="navKeys">Клавиши</button>
+    </nav>
+    <div class="top-actions">
+      <span class="local-status"><i></i>Приватно · локально</span>
+      <button class="btn-open" type="button" id="openHeaderBtn" title="Открыть видеофайл">
+        <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg><span>Открыть файл</span>
+      </button>
+      <button class="icon-button" type="button" id="headerFsBtn" aria-label="На весь экран" title="Нативный fullscreen (F)">
+        <svg class="icon" aria-hidden="true"><use href="#i-expand" id="headerFsIconUse"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="stage-col" aria-label="Видеоплеер">
+      <div class="nowbar reveal" style="animation-delay:.04s">
+        <div style="min-width:0">
+          <div class="kicker">
+            <span class="live"></span><span>Сейчас в плеере</span><span class="slash">/</span><span class="k-index" id="nowIndex">Демо-ролик</span>
+          </div>
+          <div class="title-line">
+            <h1 id="videoTitle">Ночной город</h1>
+            <span class="title-alt" id="videoAlt">Nightfall, 01</span>
+          </div>
+        </div>
+        <div class="nowbar-meta">
+          <span class="chip accent" id="qualityChip">4K</span>
+          <span class="chip" id="fpsChip"><span class="tiny-dot"></span>30 FPS</span>
+          <span class="chip" id="ratioChip">16:9</span>
+        </div>
+      </div>
+
+      <div class="stage-wrap reveal" style="animation-delay:.08s">
+        <div class="player-stage is-paused" id="playerStage">
+          <div class="stage-fallback" aria-hidden="true"><svg><use href="#i-film"></use></svg></div>
+          <video id="video" playsinline webkit-playsinline preload="metadata"
+            poster="https://images.pexels.com/videos/35079542/pexels-photo-35079542.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=720&w=1280"
+            aria-label="Видео: Ночной город"></video>
+          <div class="embed-layer" id="embedLayer">
+            <iframe id="videoEmbed" title="Встроенный видеоплеер" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write; screen-wake-lock" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+          <span class="buffering" aria-hidden="true"></span>
+
+          <div class="stage-top" id="stageTop">
+            <div class="file-label" title="Текущий файл"><i></i><span id="fileLabel">nightfall_city_4k.mp4</span></div>
+            <div class="stage-badges">
+              <span class="v-badge" id="stageQuality">4K</span>
+              <span class="v-badge" id="stageCcBadge" style="display:none">CC</span>
+              <span class="v-badge" id="stageDuration">00:14</span>
+              <button class="embed-action" id="embedBackBtn" type="button" title="Вернуться к видео" hidden>
+                <svg class="icon-sm" aria-hidden="true"><use href="#i-film"></use></svg><span>К видео</span>
+              </button>
+              <button class="embed-action" id="embedFsBtn" type="button" aria-label="На весь экран" title="Нативный fullscreen" hidden>
+                <svg class="icon-sm" id="embedFsIconUse" aria-hidden="true"><use href="#i-expand"></use></svg><span>Экран</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sub-overlay" id="subtitlesOverlay" aria-live="off"></div>
+
+          <button class="center-play" type="button" id="centerPlayBtn" aria-label="Воспроизвести">
+            <svg aria-hidden="true"><use href="#i-play"></use></svg>
+          </button>
+
+          <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+            <div class="drop-icon"><svg class="icon"><use href="#i-upload"></use></svg></div>
+            <div class="drop-title">Отпустите файл здесь</div>
+            <div class="drop-sub">Видео откроется сразу, прямо в браузере</div>
+            <div class="drop-formats"><span>MP4</span><span>WEBM</span><span>MOV</span><span>MKV*</span><span>SRT / VTT</span></div>
+          </div>
+
+          <div class="controls" id="controls">
+            <div class="timeline" id="timeline" role="slider" tabindex="0" aria-label="Позиция воспроизведения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="timeline-track">
+                <div class="timeline-buffered" id="timelineBuffered"></div>
+                <div class="timeline-played" id="timelinePlayed"></div>
+                <div class="timeline-thumb" id="timelineThumb"></div>
+              </div>
+              <div class="timeline-hover" id="timelineHover">00:00</div>
+            </div>
+            <div class="controls-row">
+              <button class="player-btn play-toggle" type="button" id="playBtn" aria-label="Воспроизвести">
+                <svg class="icon" aria-hidden="true"><use href="#i-play" id="playIconUse"></use></svg>
+              </button>
+              <button class="player-btn skip-btn" type="button" id="backBtn" aria-label="Назад на 10 секунд" title="−10 сек (←)">
+                <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg><span class="skip-num">10</span>
+              </button>
+              <button class="player-btn skip-btn" type="button" id="forwardBtn" aria-label="Вперёд на 10 секунд" title="+10 сек (→)">
+                <svg class="icon" aria-hidden="true"><use href="#i-forward"></use></svg><span class="skip-num">10</span>
+              </button>
+              <div class="volume-group">
+                <button class="player-btn" type="button" id="muteBtn" aria-label="Отключить звук" title="Звук (M)">
+                  <svg class="icon" aria-hidden="true"><use href="#i-volume" id="volumeIconUse"></use></svg>
+                </button>
+                <input class="volume-slider" id="volumeSlider" type="range" min="0" max="1" step="0.01" value="1" aria-label="Громкость" style="--vol:100%">
+              </div>
+              <div class="timecode"><b id="currentTime">00:00</b><span class="dur"> / <span id="durationTime">00:14</span></span></div>
+              <div class="control-spacer"></div>
+              <span class="speeds-label" id="rateIndicator">1×</span>
+              <button class="player-btn cc-btn" type="button" id="ccBtn" aria-label="Субтитры" aria-pressed="false" title="Субтитры (C)">
+                <svg class="icon" aria-hidden="true"><use href="#i-cc"></use></svg>
+              </button>
+              <button class="player-btn" type="button" id="settingsBtn" aria-label="Настройки плеера" aria-expanded="false" title="Настройки">
+                <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+              </button>
+              <button class="player-btn" type="button" id="pipBtn" aria-label="Картинка в картинке" title="Картинка в картинке">
+                <svg class="icon" aria-hidden="true"><use href="#i-pip"></use></svg>
+              </button>
+              <button class="player-btn" type="button" id="fsBtn" aria-label="На весь экран" title="Нативный fullscreen (F)">
+                <svg class="icon" aria-hidden="true"><use href="#i-expand" id="fsIconUse"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-pop" id="settingsMenu" role="dialog" aria-label="Настройки плеера">
+            <div class="settings-head">
+              <span class="settings-title"><i></i>Настройки</span>
+              <span class="settings-sub">CLV / 1.0</span>
+            </div>
+            <div class="setting-group">
+              <div class="setting-row"><span class="setting-label">Скорость воспроизведения</span><span class="setting-value" id="speedValue">1×</span></div>
+              <div class="segmented" id="speedOptions">
+                <button type="button" data-rate="0.5">0.5×</button>
+                <button type="button" data-rate="0.75">0.75×</button>
+                <button type="button" data-rate="1" class="active">1×</button>
+                <button type="button" data-rate="1.25">1.25×</button>
+                <button type="button" data-rate="1.5">1.5×</button>
+                <button type="button" data-rate="2">2×</button>
+              </div>
+            </div>
+            <div class="setting-group">
+              <div class="setting-row"><span class="setting-label">Размер субтитров</span><span class="setting-value" id="sizeValue">Средний</span></div>
+              <div class="segmented" id="sizeOptions">
+                <button type="button" data-size="0.85">Малый</button>
+                <button type="button" data-size="1" class="active">Средний</button>
+                <button type="button" data-size="1.22">Крупный</button>
+              </div>
+            </div>
+            <div class="setting-group">
+              <div class="setting-row">
+                <span class="setting-label">Субтитры</span>
+                <button class="switch" type="button" id="settingsCcSwitch" aria-label="Включить субтитры"></button>
+              </div>
+              <div class="offset-row" style="margin-top:9px">
+                <span class="setting-label">Задержка</span>
+                <div style="flex:1"></div>
+                <button class="offset-btn" type="button" id="offsetMinus" aria-label="Уменьшить задержку">−</button>
+                <span class="offset-val" id="offsetValue">0.0 с</span>
+                <button class="offset-btn" type="button" id="offsetPlus" aria-label="Увеличить задержку">+</button>
+              </div>
+            </div>
+            <div class="setting-group">
+              <div class="setting-row">
+                <span class="setting-label">Повторять видео</span>
+                <button class="switch" type="button" id="loopSwitch" aria-label="Повторять видео"></button>
+              </div>
+            </div>
+            <div class="source-note"><b>Источник:</b> <span id="settingsSource">Pexels / демо</span>. Файлы не покидают ваше устройство.</div>
+          </div>
+        </div>
+
+        <div class="underbar">
+          <div class="media-meta">
+            <span class="meta-index" id="metaIndex">01</span>
+            <div class="meta-copy">
+              <div class="meta-title"><span id="metaTitle">Altaf Shah</span><span class="verified" title="Демонстрационный источник"><svg><use href="#i-check"></use></svg></span></div>
+              <div class="meta-line"><span id="metaLine">Демо-ролик · Pexels</span><span class="sep">/</span><a href="https://www.pexels.com/video/aerial-night-view-of-urban-street-35079542/" id="sourceLink" target="_blank" rel="noopener noreferrer">источник</a></div>
+            </div>
+          </div>
+          <div class="under-right" id="videoActions">
+            <span class="privacy-mini"><svg class="icon-sm"><use href="#i-lock"></use></svg>Локальное воспроизведение</span>
+            <div class="quick-keys"><span>пауза</span><kbd>space</kbd><span>фулскрин</span><kbd>F</kbd></div>
+          </div>
+          <div class="under-right embed-actions" id="embedActions" hidden>
+            <span class="embed-source-note"><i></i>Плеер площадки</span>
+            <button class="under-action" type="button" id="externalOriginalBtn">
+              <svg class="icon-sm" aria-hidden="true"><use href="#i-external"></use></svg>Оригинал
+            </button>
+            <button class="under-action" type="button" id="backToVideoBtn">
+              <svg class="icon-sm" aria-hidden="true"><use href="#i-film"></use></svg>К видео
+            </button>
+            <button class="under-action primary" type="button" id="externalFsBtn">
+              <svg class="icon-sm" aria-hidden="true"><use href="#i-expand"></use></svg>На весь экран
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side reveal" id="sidePanel" style="animation-delay:.12s">
+      <section class="panel link-panel" id="linkPanel" aria-label="Смотреть по ссылке">
+        <div class="panel-head">
+          <div class="panel-title"><svg class="icon-sm" style="width:12px;height:12px;color:#ff8b6c" aria-hidden="true"><use href="#i-link"></use></svg>Смотреть по ссылке</div>
+          <span class="panel-badge">3 площадки</span>
+        </div>
+        <div class="link-body">
+          <p class="link-intro">Вставьте ссылку на видео — <b>площадка определится сама.</b></p>
+          <form class="link-form" id="linkForm" novalidate>
+            <div class="url-field" id="urlField">
+              <svg class="url-icon" aria-hidden="true"><use href="#i-link"></use></svg>
+              <input id="urlInput" type="text" placeholder="youtube.com/watch?v=…" aria-label="Ссылка на видео" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button class="url-clear" type="button" id="urlClearBtn" aria-label="Очистить ссылку" title="Очистить" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+              </button>
+            </div>
+            <button class="link-go" type="submit">
+              <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>Смотреть по ссылке
+            </button>
+          </form>
+          <div class="link-hint" id="linkHint" aria-live="polite"><i></i><span>YouTube · RuTube · VK Видео — вставьте адрес</span></div>
+          <div class="examples-head"><span>Примеры ввода</span><span>нажмите, чтобы открыть</span></div>
+          <div class="link-examples" id="linkExamples"></div>
+          <div class="link-note">
+            <svg class="icon-sm" aria-hidden="true"><use href="#i-lock"></use></svg>
+            <span>Публичные видео. Если автор запретил встраивание, откройте ролик на площадке — или вернитесь к <button type="button" id="demoTrackBtn">демо-ролику</button>.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel sub-panel" aria-label="Субтитры">
+        <div class="panel-head">
+          <div class="panel-title">Субтитры <span class="count" id="subCount">—</span></div>
+          <div class="sub-toggle"><button class="switch" type="button" id="ccSwitch" aria-label="Показывать субтитры" disabled></button></div>
+        </div>
+        <div class="sub-body">
+          <div class="sub-external-note" id="subExternalNote" hidden>
+            <svg class="icon-sm" aria-hidden="true"><use href="#i-cc"></use></svg>
+            <span>Для ссылок субтитры включает сам плеер площадки. Своя дорожка .SRT / .VTT работает с локальными файлами и демо.</span>
+          </div>
+          <div id="subEmpty">
+            <div class="sub-empty-icon"><span>CC</span><i></i></div>
+            <div class="sub-empty">
+              <h3>Дорожка не подключена</h3>
+              <p>Загрузите файл .SRT или .VTT — субтитры появятся поверх видео автоматически.</p>
+            </div>
+            <button class="sub-upload" type="button" id="uploadSubBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>Загрузить субтитры
+            </button>
+            <button class="sub-demo" type="button" id="demoSubBtn">или включить демо-дорожку</button>
+          </div>
+
+          <div id="subLoaded" class="loaded-hidden">
+            <div class="sub-file">
+              <div class="sub-file-icon">CC</div>
+              <div class="sub-file-info">
+                <div class="sub-file-name" id="subFileName">subtitles_ru.srt</div>
+                <div class="sub-file-meta"><span class="ok"></span><span id="subFileMeta">24 реплики · UTF-8</span></div>
+              </div>
+              <button class="sub-file-del" type="button" id="removeSubBtn" aria-label="Убрать субтитры" title="Убрать">
+                <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+              </button>
+            </div>
+            <div class="sub-sub-actions">
+              <button class="sub-small-btn" type="button" id="replaceSubBtn">Заменить файл</button>
+              <button class="sub-small-btn" type="button" id="downloadSubBtn">Скачать .VTT</button>
+            </div>
+            <div class="offset-controls">
+              <span>Задержка</span>
+              <button class="offset-btn" type="button" id="panelOffsetMinus" aria-label="Уменьшить задержку">−</button>
+              <span class="offset-val" id="panelOffsetValue">0.0 с</span>
+              <button class="offset-btn" type="button" id="panelOffsetPlus" aria-label="Увеличить задержку">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <button class="keys-card" type="button" id="openKeysBtn">
+        <span class="keys-icon"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"></use></svg></span>
+        <span class="keys-copy"><strong>Горячие клавиши</strong><small>Управляйте, не отпуская клавиатуру</small></span>
+        <svg class="icon-sm chev" aria-hidden="true"><use href="#i-chevron"></use></svg>
+      </button>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-left"><span>CLV PLAYER</span><span class="footer-dot"></span><span>Версия 1.0</span><span class="footer-dot"></span><span>Без рекламы и загрузок на сервер</span></div>
+    <div class="footer-mid"><button class="footer-a" type="button" id="footerOpen">Открыть файл</button><button class="footer-a" type="button" id="footerKeys">Горячие клавиши</button><span>MP4 · WEBM · MOV · SRT · VTT</span></div>
+    <div class="footer-right">сделано для внимательного просмотра <span>↗</span></div>
+  </footer>
+</div>
+
+<input type="file" id="videoInput" accept="video/*,.mkv,.m4v,.mov,.ogv" multiple hidden>
+<input type="file" id="subtitleInput" accept=".srt,.vtt,text/vtt,application/x-subrip,text/plain" hidden>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-dot"></span><span id="toastText">Готово</span></div>
+
+<div class="modal" id="keysModal" role="dialog" aria-modal="true" aria-labelledby="keysModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><div class="modal-kicker">CLV · управление</div><h2 class="modal-title" id="keysModalTitle">Смотрите без лишнего</h2></div>
+      <button class="modal-close" type="button" data-close-modal aria-label="Закрыть"><svg class="icon"><use href="#i-close"></use></svg></button>
+    </div>
+    <div class="keys-grid">
+      <div class="key-row"><span>Воспроизведение / пауза</span><span class="keys"><kbd>space</kbd><kbd>K</kbd></span></div>
+      <div class="key-row"><span>На весь экран</span><span class="keys"><kbd>F</kbd></span></div>
+      <div class="key-row"><span>Перемотать −5 сек</span><span class="keys"><kbd>←</kbd></span></div>
+      <div class="key-row"><span>Перемотать +5 сек</span><span class="keys"><kbd>→</kbd></span></div>
+      <div class="key-row"><span>Громкость</span><span class="keys"><kbd>↑</kbd><kbd>↓</kbd></span></div>
+      <div class="key-row"><span>Без звука</span><span class="keys"><kbd>M</kbd></span></div>
+      <div class="key-row"><span>Субтитры вкл / выкл</span><span class="keys"><kbd>C</kbd></span></div>
+      <div class="key-row"><span>Зациклить видео</span><span class="keys"><kbd>L</kbd></span></div>
+      <div class="key-row"><span>Кадр назад / вперёд</span><span class="keys"><kbd>,</kbd><kbd>.</kbd></span></div>
+      <div class="key-row"><span>Переход к прогрессу</span><span class="keys"><kbd>0</kbd>…<kbd>9</kbd></span></div>
+    </div>
+    <div class="modal-about"><b>CLV</b> — компактный локальный видеоплеер. Ваши видео и субтитры обрабатываются прямо в браузере и никогда не отправляются на сервер. Нажмите <b>F</b> — браузер откроет нативный полноэкранный режим.</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const pad2 = (value) => String(value).padStart(2, "0");
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[char]));
+  const storeGet = (key, fallback) => {
+    try { const value = localStorage.getItem(key); return value === null ? fallback : value; }
+    catch (_) { return fallback; }
+  };
+  const storeSet = (key, value) => {
+    try { localStorage.setItem(key, String(value)); } catch (_) { /* private mode */ }
+  };
+
+  const DEMO_TRACKS = [
+    {
+      id: "demo-nightfall", title: "Ночной город", alt: "Nightfall, 01",
+      fileName: "nightfall_city_4k.mp4", fileLabel: "nightfall_city_4k.mp4",
+      src: "https://videos.pexels.com/video-files/35079542/14860693_3840_2160_30fps.mp4",
+      poster: "https://images.pexels.com/videos/35079542/pexels-photo-35079542.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=720&w=1280",
+      author: "Altaf Shah", sourceName: "Pexels", duration: 14, quality: "4K", fps: "30 FPS", ratio: "16:9",
+      sourceUrl: "https://www.pexels.com/video/aerial-night-view-of-urban-street-35079542/",
+      metaLine: "Демо-ролик · Pexels", isLocal: false
+    },
+    {
+      id: "demo-santamonica", title: "Санта-Моника", alt: "After dark, 02",
+      fileName: "santa_monica_night_4k.mp4", fileLabel: "santa_monica_night_4k.mp4",
+      src: "https://videos.pexels.com/video-files/13569632/13569632-uhd_3840_2160_30fps.mp4",
+      poster: "https://images.pexels.com/videos/13569632/promenade-santa-monica-third-street-13569632.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=720&w=1280",
+      author: "Grind 4K videos", sourceName: "Pexels", duration: 37, quality: "4K", fps: "30 FPS", ratio: "16:9",
+      sourceUrl: "https://www.pexels.com/video/santa-monica-at-night-13569632/",
+      metaLine: "Демо-ролик · Pexels", isLocal: false
+    },
+    {
+      id: "demo-bridge", title: "Огни моста", alt: "Bridge lights, 03",
+      fileName: "bridge_lights_ueber_dem_fluss.mp4", fileLabel: "bridge_lights_ueber_dem_fluss.mp4",
+      src: "https://videos.pexels.com/video-files/35654715/15109282_3840_2160_30fps.mp4",
+      poster: "https://images.pexels.com/videos/35654715/bridge-at-night-cars-at-night-cinematic-night-city-lights-35654715.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=720&w=1280",
+      author: "Man Patel", sourceName: "Pexels", duration: 20, quality: "4K", fps: "30 FPS", ratio: "16:9",
+      sourceUrl: "https://www.pexels.com/video/aerial-view-of-vibrant-nighttime-cityscape-35654715/",
+      metaLine: "Демо-ролик · Pexels", isLocal: false
+    }
+  ];
+
+  const DEMO_SUBTITLES = [
+    { start: 0, end: 3.7, text: "Город просыпается в свете фар." },
+    { start: 4.2, end: 6.9, text: "Каждый вечер здесь — новая история." },
+    { start: 7.4, end: 10.1, text: "<i>CLV — смотрите без лишнего.</i>" },
+    { start: 10.6, end: 13.5, text: "Перетащите ваш .SRT или .VTT прямо в плеер." }
+  ];
+
+  const LINK_PROVIDERS = {
+    youtube: { key: "youtube", name: "YouTube", code: "YT", host: "youtube.com", className: "pi-youtube", color: "#ff5f70" },
+    rutube: { key: "rutube", name: "RuTube", code: "RT", host: "rutube.ru", className: "pi-rutube", color: "#e9e4dc" },
+    vk: { key: "vk", name: "VK Видео", code: "VK", host: "vk.com", className: "pi-vk", color: "#91baff" }
+  };
+
+  const LINK_EXAMPLES = [
+    {
+      provider: "youtube",
+      url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      display: "youtube.com/watch?v=aqz-KE-bpKQ",
+      note: "Big Buck Bunny · 4K 60fps",
+      title: "Big Buck Bunny · 4K",
+      author: "Blender Foundation · YouTube"
+    },
+    {
+      provider: "rutube",
+      url: "https://rutube.ru/video/24c6f05d155ba306b1e4b39d32d50197/",
+      display: "rutube.ru/video/24c6f05d…50197",
+      note: "Живая природа · 4K",
+      title: "Живая природа · 4K",
+      author: "RuTube · природа"
+    },
+    {
+      provider: "vk",
+      url: "https://vk.com/video-41152133_456258806",
+      display: "vk.com/video-41152133_456258806",
+      note: "S42 · 4K",
+      title: "S42 · 4K",
+      author: "SpaceX · VK Видео",
+      hash: "7f016f047b5fa540"
+    }
+  ];
+
+  const els = {
+    stage: $("#playerStage"), video: $("#video"), controls: $("#controls"),
+    centerPlay: $("#centerPlayBtn"), playBtn: $("#playBtn"), playIconUse: $("#playIconUse"),
+    backBtn: $("#backBtn"), forwardBtn: $("#forwardBtn"),
+    muteBtn: $("#muteBtn"), volumeIconUse: $("#volumeIconUse"), volumeSlider: $("#volumeSlider"),
+    currentTime: $("#currentTime"), durationTime: $("#durationTime"),
+    timeline: $("#timeline"), timelinePlayed: $("#timelinePlayed"), timelineBuffered: $("#timelineBuffered"),
+    timelineThumb: $("#timelineThumb"), timelineHover: $("#timelineHover"),
+    ccBtn: $("#ccBtn"), settingsBtn: $("#settingsBtn"), settingsMenu: $("#settingsMenu"),
+    pipBtn: $("#pipBtn"), fsBtn: $("#fsBtn"), fsIconUse: $("#fsIconUse"),
+    headerFsBtn: $("#headerFsBtn"), headerFsIconUse: $("#headerFsIconUse"),
+    videoTitle: $("#videoTitle"), videoAlt: $("#videoAlt"), nowIndex: $("#nowIndex"),
+    qualityChip: $("#qualityChip"), fpsChip: $("#fpsChip"), ratioChip: $("#ratioChip"),
+    fileLabel: $("#fileLabel"), stageQuality: $("#stageQuality"), stageCcBadge: $("#stageCcBadge"),
+    stageDuration: $("#stageDuration"),
+    subtitlesOverlay: $("#subtitlesOverlay"),
+    embedLayer: $("#embedLayer"), embedFrame: $("#videoEmbed"),
+    embedBackBtn: $("#embedBackBtn"), embedFsBtn: $("#embedFsBtn"), embedFsIconUse: $("#embedFsIconUse"),
+    backToVideoBtn: $("#backToVideoBtn"), externalFsBtn: $("#externalFsBtn"), externalOriginalBtn: $("#externalOriginalBtn"),
+    videoActions: $("#videoActions"), embedActions: $("#embedActions"), demoLinkBtn: $("#demoTrackBtn"),
+    urlField: $("#urlField"), urlInput: $("#urlInput"), urlClearBtn: $("#urlClearBtn"),
+    linkHint: $("#linkHint"), linkHintText: $("#linkHint span"), linkExamples: $("#linkExamples"),
+    linkForm: $("#linkForm"), linkPanel: $("#linkPanel"), subExternalNote: $("#subExternalNote"),
+    metaIndex: $("#metaIndex"), metaTitle: $("#metaTitle"), metaLine: $("#metaLine"),
+    sourceLink: $("#sourceLink"), settingsSource: $("#settingsSource"),
+    subEmpty: $("#subEmpty"), subLoaded: $("#subLoaded"), subCount: $("#subCount"),
+    subFileName: $("#subFileName"), subFileMeta: $("#subFileMeta"),
+    uploadSubBtn: $("#uploadSubBtn"), replaceSubBtn: $("#replaceSubBtn"),
+    removeSubBtn: $("#removeSubBtn"), downloadSubBtn: $("#downloadSubBtn"),
+    demoSubBtn: $("#demoSubBtn"),
+    ccSwitch: $("#ccSwitch"), settingsCcSwitch: $("#settingsCcSwitch"),
+    offsetValue: $("#offsetValue"), panelOffsetValue: $("#panelOffsetValue"), offsetPlus: $("#offsetPlus"),
+    offsetMinus: $("#offsetMinus"), panelOffsetPlus: $("#panelOffsetPlus"), panelOffsetMinus: $("#panelOffsetMinus"),
+    sizeValue: $("#sizeValue"), speedValue: $("#speedValue"), rateIndicator: $("#rateIndicator"),
+    loopSwitch: $("#loopSwitch"), videoInput: $("#videoInput"), subtitleInput: $("#subtitleInput"),
+    dropOverlay: $("#dropOverlay"), toast: $("#toast"), toastText: $("#toastText"),
+    keysModal: $("#keysModal"), sidePanel: $("#sidePanel")
+  };
+
+  const storedVolume = parseFloat(storeGet("clv.volume", "0.85"));
+  const state = {
+    tracks: DEMO_TRACKS.map((track) => ({ ...track })),
+    currentId: DEMO_TRACKS[0].id,
+    speed: 1,
+    loop: storeGet("clv.loop", "false") === "true",
+    volume: Number.isFinite(storedVolume) ? clamp(storedVolume, 0, 1) : 0.85,
+    muted: false,
+    lastVolume: Number.isFinite(storedVolume) && storedVolume > 0 ? storedVolume : 0.85,
+    subSize: parseFloat(storeGet("clv.subScale", "1")) || 1,
+    subs: { name: null, cues: [], enabled: false, offset: 0, demo: false },
+    activeCueKey: "__init__",
+    dragging: false,
+    wasPlaying: false,
+    hideTimer: null,
+    toastTimer: null,
+    clickTimer: null,
+    dragDepth: 0,
+    lastErrorSource: "",
+    lastFocused: null,
+    subtitleFrame: null,
+    mode: "video",
+    embed: null,
+    linkUrl: ""
+  };
+
+  function currentTrack() {
+    return state.tracks.find((track) => track.id === state.currentId) || null;
+  }
+
+  function formatTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
+    const rounded = Math.floor(seconds);
+    const hours = Math.floor(rounded / 3600);
+    const minutes = Math.floor((rounded % 3600) / 60);
+    const secs = rounded % 60;
+    return hours ? `${hours}:${pad2(minutes)}:${pad2(secs)}` : `${pad2(minutes)}:${pad2(secs)}`;
+  }
+
+  function durationLabel(track) {
+    if (!track || !Number.isFinite(track.duration) || track.duration <= 0) return "—:—";
+    return formatTime(track.duration);
+  }
+
+  function formatFileSize(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return "";
+    if (bytes >= 1073741824) return `${(bytes / 1073741824).toFixed(2).replace(".", ",")} ГБ`;
+    if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(1).replace(".", ",")} МБ`;
+    return `${Math.max(1, Math.round(bytes / 1024))} КБ`;
+  }
+
+  function pluralReplicas(count) {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return "реплика";
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "реплики";
+    return "реплик";
+  }
+
+  function resolutionLabel(width, height) {
+    if (!height) return "LOCAL";
+    if (height >= 2160) return "4K";
+    if (height >= 1440) return "2K";
+    if (height >= 1080) return "FHD";
+    if (height >= 720) return "HD";
+    return `${height}P`;
+  }
+
+  function ratioLabel(width, height) {
+    if (!width || !height) return "—";
+    const ratio = width / height;
+    const choices = [[21 / 9, "21:9"], [16 / 9, "16:9"], [4 / 3, "4:3"], [1, "1:1"], [9 / 16, "9:16"]];
+    let best = choices[0];
+    let bestDistance = Infinity;
+    choices.forEach(([value, label]) => {
+      const distance = Math.abs(value - ratio);
+      if (distance < bestDistance) { best = [value, label]; bestDistance = distance; }
+    });
+    return bestDistance < 0.25 ? best[1] : `${width} × ${height}`;
+  }
+
+  function isVideoFile(file) {
+    return Boolean(file) && (file.type?.startsWith("video/") || /\.(mp4|webm|mov|m4v|ogv|ogg|mkv)$/i.test(file.name || ""));
+  }
+
+  function isSubtitleFile(file) {
+    return Boolean(file) && (/\.(srt|vtt)$/i.test(file.name || "") || /text\/vtt|x-subrip/i.test(file.type || ""));
+  }
+
+  function refreshCurrentUI() {
+    const track = currentTrack();
+    if (!track) return;
+
+    els.videoTitle.textContent = track.title;
+    els.videoAlt.textContent = track.alt || "";
+    els.nowIndex.textContent = track.isLocal ? "Локальное видео" : "Демо-ролик";
+    els.metaIndex.textContent = track.isLocal ? "FILE" : "DEMO";
+    els.stageDuration.hidden = false;
+    els.stageCcBadge.hidden = false;
+    els.qualityChip.textContent = track.quality || (track.isLocal ? "LOCAL" : "VIDEO");
+    els.stageQuality.textContent = track.quality || (track.isLocal ? "LOCAL" : "VIDEO");
+    els.fpsChip.innerHTML = `<span class="tiny-dot"></span>${escapeHTML(track.fps || "—")}`;
+    els.ratioChip.textContent = track.ratio || "—";
+    els.fileLabel.textContent = track.fileLabel || track.fileName || "video.mp4";
+    els.fileLabel.title = track.fileName || track.title;
+    els.stageDuration.textContent = durationLabel(track);
+    els.durationTime.textContent = durationLabel(track);
+    els.metaTitle.textContent = track.author || (track.isLocal ? "Ваш файл" : "CLV");
+    els.metaLine.textContent = track.metaLine || (track.isLocal ? "Локальный файл" : "Демо-ролик · Pexels");
+    els.settingsSource.textContent = track.isLocal ? "локальный файл" : (track.sourceName || "Pexels / демо");
+
+    const separator = $(".meta-line .sep");
+    if (track.sourceUrl) {
+      els.sourceLink.style.display = "";
+      if (separator) separator.style.display = "";
+      els.sourceLink.textContent = "источник";
+      els.sourceLink.href = track.sourceUrl;
+    } else {
+      els.sourceLink.style.display = "none";
+      if (separator) separator.style.display = "none";
+      els.sourceLink.removeAttribute("href");
+    }
+  }
+
+  function providerMarkHTML(providerKey) {
+    const provider = LINK_PROVIDERS[providerKey];
+    if (!provider) return "";
+    if (provider.key === "youtube") {
+      return `<span class="provider-icon pi-youtube" aria-hidden="true"><svg><use href="#i-play"></use></svg></span>`;
+    }
+    return `<span class="provider-icon ${provider.className}" aria-hidden="true">${provider.code}</span>`;
+  }
+
+  function renderLinkExamples() {
+    if (!els.linkExamples) return;
+    els.linkExamples.innerHTML = LINK_EXAMPLES.map((example, index) => {
+      const provider = LINK_PROVIDERS[example.provider];
+      return `
+        <button class="link-example" type="button" data-example-index="${index}" aria-label="Открыть пример ${escapeHTML(provider.name)}: ${escapeHTML(example.display)}">
+          ${providerMarkHTML(example.provider)}
+          <span class="link-example-copy">
+            <span class="link-example-name">${escapeHTML(provider.name)}<em>пример</em></span>
+            <span class="link-example-url" title="${escapeHTML(example.url)}">${escapeHTML(example.display)}</span>
+          </span>
+          <svg class="icon arrow" aria-hidden="true"><use href="#i-chevron"></use></svg>
+        </button>`;
+    }).join("");
+  }
+
+  function normalizeLinkInput(rawValue) {
+    let value = String(rawValue ?? "").trim();
+    if (!value) return { error: "Вставьте ссылку на видео" };
+    const iframeSource = value.match(/src\s*=\s*["']([^"']+)["']/i);
+    if (iframeSource) value = iframeSource[1];
+    value = value.replace(/^[\s"'<>]+|[\s"'>]+$/g, "");
+    if (!value) return { error: "Вставьте ссылку на видео" };
+    if (value.startsWith("//")) value = `https:${value}`;
+    if (!/^[a-z][a-z\d+.-]*:\/\//i.test(value)) value = `https://${value}`;
+    try {
+      const url = new URL(value);
+      if (!/^https?:$/.test(url.protocol)) return { error: "Поддерживаются только HTTP(S)-ссылки" };
+      return { url, value };
+    } catch (_) {
+      return { error: "Ссылка выглядит некорректно" };
+    }
+  }
+
+  function parseStartSeconds(value) {
+    if (!value) return 0;
+    if (/^\d+$/.test(value)) return Number(value);
+    const match = value.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
+    if (!match) return 0;
+    return (Number(match[1]) || 0) * 3600 + (Number(match[2]) || 0) * 60 + (Number(match[3]) || 0);
+  }
+
+  function parseVideoLink(rawValue) {
+    const parsed = normalizeLinkInput(rawValue);
+    if (parsed.error) return parsed;
+    const url = parsed.url;
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+
+    if (host === "youtu.be" || host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
+      let videoId = "";
+      if (host === "youtu.be") videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+      else if (url.pathname === "/watch") videoId = url.searchParams.get("v") || "";
+      else {
+        const match = url.pathname.match(/\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})(?:\/|$)/);
+        if (match) videoId = match[1];
+      }
+      if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+        return { error: "Не удалось найти ID видео в ссылке YouTube" };
+      }
+      const start = parseStartSeconds(url.searchParams.get("start") || url.searchParams.get("t"));
+      const embed = new URL(`https://www.youtube-nocookie.com/embed/${videoId}`);
+      embed.searchParams.set("autoplay", "1");
+      embed.searchParams.set("rel", "0");
+      embed.searchParams.set("playsinline", "1");
+      embed.searchParams.set("modestbranding", "1");
+      if (start > 0) embed.searchParams.set("start", String(start));
+      const page = new URL("https://www.youtube.com/watch");
+      page.searchParams.set("v", videoId);
+      if (start > 0) page.searchParams.set("t", `${start}s`);
+      return {
+        provider: "youtube", providerName: "YouTube", code: "YT", hostLabel: "youtube.com",
+        id: videoId, embedUrl: embed.toString(), pageUrl: page.toString(),
+        title: "Видео на YouTube", author: "YouTube", input: parsed.value
+      };
+    }
+
+    if (host.endsWith("rutube.ru") || host.endsWith("rutube.com")) {
+      const match = url.pathname.match(/\/(?:video|shorts|play\/embed)\/([0-9a-z]{32})(?:\/|$)/i);
+      if (!match) return { error: "Не удалось найти ID видео в ссылке RuTube" };
+      const videoId = match[1];
+      return {
+        provider: "rutube", providerName: "RuTube", code: "RT", hostLabel: "rutube.ru",
+        id: videoId,
+        embedUrl: `https://rutube.ru/play/embed/${videoId}/?autoStart=true`,
+        pageUrl: `https://rutube.ru/video/${videoId}/`,
+        title: "Видео на RuTube", author: "RuTube", input: parsed.value
+      };
+    }
+
+    if (host === "vk.com" || host.endsWith(".vk.com") || host.endsWith("vkvideo.ru") || host === "vk.ru" || host.endsWith(".vk.ru")) {
+      let ownerId = "";
+      let videoId = "";
+      let hash = url.searchParams.get("hash") || "";
+      if (url.pathname.includes("video_ext.php")) {
+        ownerId = url.searchParams.get("oid") || "";
+        videoId = url.searchParams.get("id") || "";
+      } else {
+        const match = url.pathname.match(/\/(?:video|videos)(-?\d+)_(\d+)(?:\/|$)/);
+        if (match) {
+          ownerId = match[1];
+          videoId = match[2];
+        }
+      }
+      if (!ownerId || !videoId || !/^-?\d+$/.test(ownerId) || !/^\d+$/.test(videoId)) {
+        return { error: "Не удалось найти ID видео в ссылке VK" };
+      }
+      const sample = LINK_EXAMPLES.find((example) => example.provider === "vk"
+        && example.url.includes(`${ownerId}_${videoId}`) && example.hash);
+      if (!hash && sample) hash = sample.hash;
+      const params = new URLSearchParams({ oid: ownerId, id: videoId, hd: "2" });
+      if (hash) params.set("hash", hash);
+      return {
+        provider: "vk", providerName: "VK Видео", code: "VK", hostLabel: "vk.com",
+        id: `${ownerId}_${videoId}`,
+        embedUrl: `https://vk.com/video_ext.php?${params.toString()}`,
+        pageUrl: `https://vk.com/video${ownerId}_${videoId}`,
+        title: "Видео в VK", author: "VK Видео", input: parsed.value
+      };
+    }
+
+    return { error: "Пока поддерживаются YouTube, RuTube и VK Видео" };
+  }
+
+  function updateMediaSession(track) {
+    if (!("mediaSession" in navigator) || !track) return;
+    try {
+      const artwork = track.poster ? [{ src: track.poster, sizes: "1280x720", type: "image/jpeg" }] : [];
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.title,
+        artist: track.author || "CLV",
+        album: "CLV · локальный видеоплеер",
+        artwork
+      });
+    } catch (_) { /* Media Session is optional */ }
+  }
+
+  function setupMediaSession() {
+    if (!("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.setActionHandler("play", () => els.video.play().catch(() => {}));
+      navigator.mediaSession.setActionHandler("pause", () => els.video.pause());
+      navigator.mediaSession.setActionHandler("seekbackward", () => seekBy(-10));
+      navigator.mediaSession.setActionHandler("seekforward", () => seekBy(10));
+      navigator.mediaSession.setActionHandler("seekto", (details) => {
+        if (Number.isFinite(details.seekTime)) els.video.currentTime = details.seekTime;
+      });
+    } catch (_) { /* unsupported action */ }
+  }
+
+  function setVideoModeUI() {
+    state.mode = "video";
+    state.embed = null;
+    window.clearTimeout(state.hideTimer);
+    els.stage.classList.remove("embed-active", "is-buffering");
+    try {
+      if (els.embedFrame.getAttribute("src") && els.embedFrame.getAttribute("src") !== "about:blank") {
+        els.embedFrame.src = "about:blank";
+      }
+    } catch (_) { /* iframe may be unavailable */ }
+    els.embedBackBtn.hidden = true;
+    els.embedFsBtn.hidden = true;
+    els.videoActions.hidden = false;
+    els.embedActions.hidden = true;
+    els.subExternalNote.hidden = true;
+    els.stageDuration.hidden = false;
+    els.stageCcBadge.hidden = false;
+    updateSubtitleUI();
+  }
+
+  function loadTrack(track, autoplay = true) {
+    if (!track) return;
+    setVideoModeUI();
+    state.currentId = track.id;
+    state.activeCueKey = "__track__";
+    state.lastErrorSource = "";
+    try { els.video.pause(); } catch (_) { /* noop */ }
+    els.video.src = track.src;
+    if (track.poster) els.video.setAttribute("poster", track.poster);
+    else els.video.removeAttribute("poster");
+    els.video.load();
+    applyMediaStateToVideo();
+    refreshCurrentUI();
+    renderActiveSubtitles(true);
+    updateMediaSession(track);
+    if (autoplay) {
+      const promise = els.video.play();
+      if (promise && typeof promise.catch === "function") promise.catch(() => updatePlayUI());
+    }
+    updatePlayUI();
+    updateTimeline();
+  }
+
+  function loadEmbedSource(source, rawInput) {
+    if (!source || !source.embedUrl) return;
+    state.mode = "embed";
+    state.embed = source;
+    state.linkUrl = rawInput || source.input || "";
+    closeSettings();
+    window.clearTimeout(state.hideTimer);
+    stopSubtitleSync();
+    try { els.video.pause(); } catch (_) { /* noop */ }
+    els.stage.classList.remove("is-paused", "controls-hidden");
+    els.stage.classList.add("embed-active", "is-buffering");
+    els.embedFrame.title = `${source.providerName}: ${source.title}`;
+    els.embedFrame.src = source.embedUrl;
+    const sourceRef = source;
+    window.setTimeout(() => {
+      if (state.mode === "embed" && state.embed === sourceRef) els.stage.classList.remove("is-buffering");
+    }, 9000);
+
+    els.videoTitle.textContent = source.title;
+    els.videoAlt.textContent = `${source.providerName} · встроенный плеер`;
+    els.nowIndex.textContent = "Внешний источник";
+    els.qualityChip.textContent = source.code;
+    els.fpsChip.innerHTML = `<span class="tiny-dot"></span>EMBED`;
+    els.ratioChip.textContent = "LIVE";
+    els.fileLabel.textContent = `${source.hostLabel} / ${source.id}`;
+    els.fileLabel.title = source.embedUrl;
+    els.stageQuality.textContent = source.code;
+    els.stageCcBadge.hidden = true;
+    els.stageDuration.hidden = true;
+    els.embedBackBtn.hidden = false;
+    els.embedFsBtn.hidden = false;
+    els.videoActions.hidden = true;
+    els.embedActions.hidden = false;
+    els.subExternalNote.hidden = false;
+
+    els.metaIndex.textContent = source.code;
+    els.metaTitle.textContent = source.author;
+    els.metaLine.textContent = `${source.providerName} · встроенный плеер`;
+    const separator = $(".meta-line .sep");
+    if (separator) separator.style.display = "";
+    els.sourceLink.style.display = "";
+    els.sourceLink.textContent = "оригинал";
+    els.sourceLink.href = source.pageUrl;
+    els.settingsSource.textContent = source.providerName;
+
+    els.subtitlesOverlay.innerHTML = "";
+    state.activeCueKey = "empty";
+    updateSubtitleUI();
+    updateTimeline();
+    showControls(false);
+    showToast(`Подключено: ${source.providerName}`);
+  }
+
+  function returnToVideo(autoplay = false) {
+    if (state.mode !== "embed") return;
+    const track = currentTrack();
+    setVideoModeUI();
+    refreshCurrentUI();
+    updateTimeline();
+    renderActiveSubtitles(true);
+    if (track) updateMediaSession(track);
+    updatePlayUI();
+    if (autoplay && track) {
+      const promise = els.video.play();
+      if (promise && typeof promise.catch === "function") promise.catch(() => updatePlayUI());
+    }
+    showToast(track && track.isLocal ? "Возврат к локальному видео" : "Возврат к демо-ролику");
+  }
+
+  function loadDemoTrack() {
+    const demo = state.tracks.find((track) => track.id === "demo-nightfall") || DEMO_TRACKS[0];
+    loadTrack(demo, true);
+    showToast("Открыт демо-ролик");
+  }
+
+  function applyMediaStateToVideo() {
+    els.video.playbackRate = state.speed;
+    els.video.defaultPlaybackRate = state.speed;
+    els.video.volume = state.volume;
+    els.video.muted = state.muted || state.volume === 0;
+    els.video.loop = state.loop;
+  }
+
+  function maybeCapturePoster(track) {
+    if (!track || !track.isLocal || track.poster) return;
+    window.setTimeout(() => {
+      if (state.currentId !== track.id || els.video.readyState < 2 || !els.video.videoWidth) return;
+      try {
+        const width = Math.min(480, els.video.videoWidth);
+        const height = Math.max(1, Math.round(width * (els.video.videoHeight / els.video.videoWidth)));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        if (!context) return;
+        context.drawImage(els.video, 0, 0, width, height);
+        track.poster = canvas.toDataURL("image/jpeg", 0.7);
+        if (state.currentId === track.id && state.mode === "video") els.video.setAttribute("poster", track.poster);
+      } catch (_) { /* capture is optional */ }
+    }, 900);
+  }
+
+  function handleMetadata() {
+    if (state.mode === "embed") return;
+    const track = currentTrack();
+    if (!track) return;
+    if (Number.isFinite(els.video.duration) && els.video.duration > 0) track.duration = els.video.duration;
+    if (els.video.videoWidth && els.video.videoHeight) {
+      track.ratio = ratioLabel(els.video.videoWidth, els.video.videoHeight);
+      if (track.isLocal) {
+        track.width = els.video.videoWidth;
+        track.height = els.video.videoHeight;
+        track.quality = resolutionLabel(els.video.videoWidth, els.video.videoHeight);
+        track.fps = "LOCAL";
+        const size = formatFileSize(track.size);
+        track.metaLine = `Локальный файл${size ? ` · ${size}` : ""}`;
+      }
+    }
+    maybeCapturePoster(track);
+    refreshCurrentUI();
+    updateTimeline();
+    updateMediaSession(track);
+  }
+
+  function togglePlayback() {
+    if (state.mode === "embed") return;
+    if (els.video.paused || els.video.ended) {
+      if (els.video.ended) els.video.currentTime = 0;
+      const promise = els.video.play();
+      if (promise && typeof promise.catch === "function") {
+        promise.catch(() => showToast("Не удалось начать воспроизведение. Попробуйте ещё раз.", true));
+      }
+    } else {
+      els.video.pause();
+    }
+  }
+
+  function seekBy(seconds) {
+    if (state.mode === "embed" || !Number.isFinite(els.video.duration)) return;
+    els.video.currentTime = clamp(els.video.currentTime + seconds, 0, els.video.duration);
+    updateTimeline();
+    renderActiveSubtitles(true);
+    showControls(false);
+  }
+
+  function updatePlayUI() {
+    if (state.mode === "embed") {
+      stopSubtitleSync();
+      return;
+    }
+    const paused = els.video.paused;
+    els.stage.classList.toggle("is-paused", paused);
+    const icon = paused ? "#i-play" : "#i-pause";
+    els.playIconUse.setAttribute("href", icon);
+    els.playBtn.setAttribute("aria-label", paused ? "Воспроизвести" : "Пауза");
+    els.centerPlay.setAttribute("aria-label", paused ? "Воспроизвести" : "Пауза");
+    if ("mediaSession" in navigator) {
+      try { navigator.mediaSession.playbackState = paused ? "paused" : "playing"; } catch (_) { /* noop */ }
+    }
+    if (paused) {
+      stopSubtitleSync();
+      renderActiveSubtitles(true);
+      showControls(false);
+    } else {
+      startSubtitleSync();
+      scheduleAutoHide();
+    }
+  }
+
+  function startSubtitleSync() {
+    if (state.subtitleFrame !== null || els.video.paused) return;
+    const step = () => {
+      state.subtitleFrame = null;
+      renderActiveSubtitles();
+      if (!els.video.paused) state.subtitleFrame = window.requestAnimationFrame(step);
+    };
+    state.subtitleFrame = window.requestAnimationFrame(step);
+  }
+
+  function stopSubtitleSync() {
+    if (state.subtitleFrame === null) return;
+    window.cancelAnimationFrame(state.subtitleFrame);
+    state.subtitleFrame = null;
+  }
+
+  function showControls(allowSchedule = true) {
+    window.clearTimeout(state.hideTimer);
+    els.stage.classList.remove("controls-hidden");
+    if (allowSchedule) {
+      state.hideTimer = window.setTimeout(() => {
+        if (!els.video.paused && !state.dragging && !els.settingsMenu.classList.contains("open") && !document.querySelector(".modal.open")) {
+          els.stage.classList.add("controls-hidden");
+        }
+      }, 2600);
+    }
+  }
+
+  function scheduleAutoHide() {
+    showControls(true);
+  }
+
+  function hideControlsSoon() {
+    if (!els.video.paused && !state.dragging && !els.settingsMenu.classList.contains("open")) {
+      els.stage.classList.add("controls-hidden");
+    }
+  }
+
+  function updateTimeline() {
+    const duration = els.video.duration;
+    const current = els.video.currentTime;
+    const hasDuration = Number.isFinite(duration) && duration > 0;
+    const percent = hasDuration ? clamp((current / duration) * 100, 0, 100) : 0;
+    els.timelinePlayed.style.width = `${percent}%`;
+    els.timelineThumb.style.left = `${percent}%`;
+    els.currentTime.textContent = formatTime(current);
+    els.durationTime.textContent = hasDuration ? formatTime(duration) : "00:00";
+    els.stageDuration.textContent = hasDuration ? formatTime(duration) : durationLabel(currentTrack());
+    els.timeline.setAttribute("aria-valuenow", String(Math.round(percent)));
+    els.timeline.setAttribute("aria-valuetext", `${formatTime(current)} из ${formatTime(duration)}`);
+
+    try {
+      if (els.video.buffered && els.video.buffered.length && hasDuration) {
+        let bufferedEnd = 0;
+        for (let index = 0; index < els.video.buffered.length; index += 1) {
+          if (els.video.buffered.start(index) <= current + 0.1) {
+            bufferedEnd = Math.max(bufferedEnd, els.video.buffered.end(index));
+          }
+        }
+        if (!bufferedEnd) bufferedEnd = els.video.buffered.end(els.video.buffered.length - 1);
+        els.timelineBuffered.style.width = `${clamp((bufferedEnd / duration) * 100, 0, 100)}%`;
+      }
+    } catch (_) { /* buffered ranges can be briefly unavailable */ }
+  }
+
+  function fractionFromPointer(event) {
+    const rect = els.timeline.getBoundingClientRect();
+    return clamp((event.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+  }
+
+  function previewTimeline(event) {
+    if (!Number.isFinite(els.video.duration) || els.video.duration <= 0) return;
+    const fraction = fractionFromPointer(event);
+    const rect = els.timeline.getBoundingClientRect();
+    els.timelineHover.textContent = formatTime(fraction * els.video.duration);
+    els.timelineHover.style.left = `${clamp(event.clientX - rect.left, 22, rect.width - 22)}px`;
+  }
+
+  function seekToFraction(fraction) {
+    if (!Number.isFinite(els.video.duration) || els.video.duration <= 0) return;
+    els.video.currentTime = clamp(fraction, 0, 1) * els.video.duration;
+    updateTimeline();
+    renderActiveSubtitles(true);
+  }
+
+  function timelinePointerDown(event) {
+    if (event.button !== 0 && event.pointerType === "mouse") return;
+    previewTimeline(event);
+    state.dragging = true;
+    state.wasPlaying = !els.video.paused;
+    els.timeline.classList.add("dragging");
+    try { els.timeline.setPointerCapture(event.pointerId); } catch (_) { /* noop */ }
+    seekToFraction(fractionFromPointer(event));
+    showControls(false);
+    event.preventDefault();
+  }
+
+  function timelinePointerMove(event) {
+    previewTimeline(event);
+    if (!state.dragging) return;
+    seekToFraction(fractionFromPointer(event));
+    event.preventDefault();
+  }
+
+  function timelinePointerUp(event) {
+    if (!state.dragging) return;
+    state.dragging = false;
+    els.timeline.classList.remove("dragging");
+    try { els.timeline.releasePointerCapture(event.pointerId); } catch (_) { /* noop */ }
+    showControls(true);
+  }
+
+  function updateVolumeUI() {
+    const muted = els.video.muted || els.video.volume === 0;
+    const volumePercent = muted ? 0 : Math.round(els.video.volume * 100);
+    els.volumeIconUse.setAttribute("href", muted ? "#i-muted" : "#i-volume");
+    els.muteBtn.setAttribute("aria-label", muted ? "Включить звук" : "Отключить звук");
+    els.volumeSlider.value = String(muted ? 0 : els.video.volume);
+    els.volumeSlider.style.setProperty("--vol", `${volumePercent}%`);
+  }
+
+  function setVolume(value, persist = true) {
+    const volume = clamp(Number(value) || 0, 0, 1);
+    state.volume = volume;
+    state.muted = volume === 0;
+    if (volume > 0) state.lastVolume = volume;
+    els.video.volume = volume;
+    els.video.muted = state.muted;
+    if (persist) storeSet("clv.volume", volume.toFixed(2));
+    updateVolumeUI();
+  }
+
+  function toggleMute() {
+    if (els.video.muted || els.video.volume === 0) {
+      state.muted = false;
+      els.video.muted = false;
+      if (state.volume === 0) setVolume(state.lastVolume || 0.8);
+      else { state.volume = clamp(state.volume, 0.01, 1); els.video.volume = state.volume; }
+      els.video.muted = false;
+      showToast("Звук включён");
+    } else {
+      state.lastVolume = els.video.volume;
+      state.muted = true;
+      els.video.muted = true;
+      showToast("Звук выключен");
+    }
+    updateVolumeUI();
+  }
+
+  function setPlaybackRate(rate, announce = false) {
+    state.speed = clamp(Number(rate) || 1, 0.25, 4);
+    els.video.playbackRate = state.speed;
+    els.video.defaultPlaybackRate = state.speed;
+    const label = `${String(state.speed).replace(".", ",")}×`;
+    els.speedValue.textContent = label;
+    els.rateIndicator.textContent = label;
+    els.rateIndicator.style.display = state.speed === 1 ? "none" : "flex";
+    $$("#speedOptions button").forEach((button) => {
+      button.classList.toggle("active", Number(button.dataset.rate) === state.speed);
+    });
+    if (announce) showToast(`Скорость: ${label}`);
+  }
+
+  function setLoop(loop, announce = false) {
+    state.loop = Boolean(loop);
+    els.video.loop = state.loop;
+    els.loopSwitch.classList.toggle("on", state.loop);
+    els.loopSwitch.setAttribute("aria-pressed", String(state.loop));
+    storeSet("clv.loop", state.loop);
+    if (announce) showToast(state.loop ? "Повтор включён" : "Повтор выключен");
+  }
+
+  function applySubtitleSize(scale, announce = false) {
+    const value = [0.85, 1, 1.22].includes(Number(scale)) ? Number(scale) : 1;
+    state.subSize = value;
+    els.stage.style.setProperty("--sub-scale", value);
+    const labels = { "0.85": "Малый", "1": "Средний", "1.22": "Крупный" };
+    els.sizeValue.textContent = labels[String(value)] || "Средний";
+    $$("#sizeOptions button").forEach((button) => {
+      button.classList.toggle("active", Number(button.dataset.size) === value);
+    });
+    storeSet("clv.subScale", value);
+    if (announce) showToast(`Субтитры: ${labels[String(value)]?.toLowerCase()}`);
+  }
+
+  /* ——— Subtitles ——— */
+  function parseTimecode(raw) {
+    if (!raw) return NaN;
+    const value = raw.trim().replace(",", ".");
+    const parts = value.split(":").map((part) => Number(part));
+    if (!parts.length || parts.some((part) => !Number.isFinite(part))) return NaN;
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    return parts[0];
+  }
+
+  function parseSubtitles(rawText) {
+    const normalized = String(rawText || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    const blocks = normalized.split(/\n{2,}/);
+    const cues = [];
+    blocks.forEach((block) => {
+      const lines = block.split("\n").map((line) => line.trimEnd()).filter((line) => line.trim().length);
+      if (!lines.length) return;
+      const arrowIndex = lines.findIndex((line) => line.includes("-->"));
+      if (arrowIndex < 0) return;
+      const timeParts = lines[arrowIndex].split("-->");
+      if (timeParts.length < 2) return;
+      const start = parseTimecode(timeParts[0]);
+      const end = parseTimecode(timeParts[1].trim().split(/\s+/)[0]);
+      const text = lines.slice(arrowIndex + 1).join("\n").trim();
+      if (!text || !Number.isFinite(start) || !Number.isFinite(end) || end <= start) return;
+      cues.push({ start, end, text });
+    });
+    return cues.sort((a, b) => a.start - b.start || a.end - b.end);
+  }
+
+  function subtitleHTML(text) {
+    let html = escapeHTML(text)
+      .replace(/\\N/gi, "\n")
+      .replace(/\{[^}]*\}/g, "")
+      .replace(/&lt;br\s*\/?&gt;/gi, "\n")
+      .replace(/&lt;(\/?)(i|b|u|em|strong)&gt;/gi, "<$1$2>")
+      .replace(/&lt;[^&]*?&gt;/g, "");
+    return html.replace(/\n/g, "<br>");
+  }
+
+  function renderActiveSubtitles(force = false) {
+    if (state.mode === "embed") {
+      if (state.activeCueKey !== "embed" || force) {
+        els.subtitlesOverlay.innerHTML = "";
+        state.activeCueKey = "embed";
+      }
+      return;
+    }
+    const subs = state.subs;
+    if (!subs.enabled || !subs.cues.length) {
+      if (state.activeCueKey !== "empty" || force) {
+        els.subtitlesOverlay.innerHTML = "";
+        state.activeCueKey = "empty";
+      }
+      return;
+    }
+    const queryTime = els.video.currentTime - subs.offset;
+    const active = subs.cues.filter((cue) => queryTime >= cue.start && queryTime <= cue.end);
+    const key = active.map((cue) => `${cue.start}:${cue.end}:${cue.text}`).join("|");
+    if (!force && key === state.activeCueKey) return;
+    state.activeCueKey = key;
+    if (!active.length) {
+      els.subtitlesOverlay.innerHTML = "";
+      return;
+    }
+    els.subtitlesOverlay.innerHTML = `<span class="sub-inner">${active.map((cue) => subtitleHTML(cue.text)).join("<br>")}</span>`;
+  }
+
+  function updateSubtitleOffsetUI() {
+    const offset = Number(state.subs.offset) || 0;
+    const prefix = offset > 0 ? "+" : offset < 0 ? "−" : "";
+    const label = `${prefix}${Math.abs(offset).toFixed(1)} с`;
+    els.offsetValue.textContent = label;
+    els.panelOffsetValue.textContent = label;
+  }
+
+  function updateSubtitleUI() {
+    const subs = state.subs;
+    const isEmbed = state.mode === "embed";
+    const hasSubtitles = subs.cues.length > 0;
+    const enabled = hasSubtitles && subs.enabled && !isEmbed;
+    if (els.subExternalNote) els.subExternalNote.hidden = !isEmbed;
+    els.subEmpty.classList.toggle("loaded-hidden", hasSubtitles);
+    els.subLoaded.classList.toggle("loaded-hidden", !hasSubtitles);
+    els.subCount.textContent = hasSubtitles ? String(subs.cues.length) : "—";
+    if (hasSubtitles) {
+      els.subFileName.textContent = subs.name || "subtitles.srt";
+      els.subFileName.title = subs.name || "";
+      els.subFileMeta.textContent = `${subs.cues.length} ${pluralReplicas(subs.cues.length)} · ${subs.demo ? "демо-дорожка" : "готово"}`;
+    }
+    [els.ccSwitch, els.settingsCcSwitch].forEach((button) => {
+      button.disabled = !hasSubtitles || isEmbed;
+      button.classList.toggle("on", enabled);
+      button.setAttribute("aria-pressed", String(enabled));
+      button.setAttribute("aria-label", enabled ? "Скрыть субтитры" : "Показать субтитры");
+    });
+    els.ccBtn.classList.toggle("is-on", enabled);
+    els.ccBtn.classList.toggle("has-subs", hasSubtitles);
+    els.ccBtn.setAttribute("aria-pressed", String(enabled));
+    els.stageCcBadge.style.display = hasSubtitles ? "" : "none";
+    els.stageCcBadge.classList.toggle("cc-on", enabled);
+    els.stageCcBadge.textContent = enabled ? "CC · ON" : "CC";
+    updateSubtitleOffsetUI();
+  }
+
+  function applySubtitleSource(text, name, isDemo = false) {
+    const cues = parseSubtitles(text);
+    if (!cues.length) {
+      showToast("В файле не найдено ни одной реплики. Проверьте формат .SRT или .VTT.", true);
+      return false;
+    }
+    state.subs = {
+      name: name || "subtitles.srt",
+      cues,
+      enabled: true,
+      offset: 0,
+      demo: isDemo
+    };
+    state.activeCueKey = "__new__";
+    updateSubtitleUI();
+    renderActiveSubtitles(true);
+    showToast(`Субтитры подключены · ${cues.length} ${pluralReplicas(cues.length)}`);
+    return true;
+  }
+
+  function loadSubtitleFile(file) {
+    if (!file) return;
+    if (!isSubtitleFile(file)) {
+      showToast("Нужен файл субтитров .SRT или .VTT", true);
+      return;
+    }
+    file.arrayBuffer()
+      .then((buffer) => {
+        let text = "";
+        try { text = new TextDecoder("utf-8").decode(buffer); }
+        catch (_) { text = ""; }
+        if (!text || text.includes("\uFFFD")) {
+          try {
+            const fallback = new TextDecoder("windows-1251").decode(buffer);
+            if (fallback && !fallback.includes("\uFFFD")) text = fallback;
+          } catch (_) { /* keep UTF-8 result */ }
+        }
+        if (!text.trim()) {
+          showToast("Не удалось прочитать файл субтитров", true);
+          return;
+        }
+        applySubtitleSource(text, file.name, false);
+      })
+      .catch(() => showToast("Браузер не смог прочитать этот файл", true));
+  }
+
+  function removeSubtitles() {
+    state.subs = { name: null, cues: [], enabled: false, offset: 0, demo: false };
+    state.activeCueKey = "__removed__";
+    updateSubtitleUI();
+    renderActiveSubtitles(true);
+    showToast("Дорожка субтитров убрана");
+  }
+
+  function toggleSubtitles(force) {
+    if (state.mode === "embed") {
+      showToast("Для встроенных плееров субтитры включает площадка");
+      return;
+    }
+    if (!state.subs.cues.length) {
+      els.subtitleInput.value = "";
+      els.subtitleInput.click();
+      showToast("Выберите файл .SRT или .VTT");
+      return;
+    }
+    state.subs.enabled = typeof force === "boolean" ? force : !state.subs.enabled;
+    updateSubtitleUI();
+    renderActiveSubtitles(true);
+    showToast(state.subs.enabled ? "Субтитры включены" : "Субтитры выключены");
+  }
+
+  function adjustSubtitleOffset(delta) {
+    if (!state.subs.cues.length) {
+      showToast("Сначала загрузите дорожку субтитров", true);
+      return;
+    }
+    state.subs.offset = clamp(Math.round((state.subs.offset + delta) * 10) / 10, -10, 10);
+    updateSubtitleOffsetUI();
+    renderActiveSubtitles(true);
+  }
+
+  function formatVttTime(seconds) {
+    const totalMillis = Math.round(Math.max(0, Number(seconds) || 0) * 1000);
+    const hours = Math.floor(totalMillis / 3600000);
+    const minutes = Math.floor(totalMillis / 60000) % 60;
+    const secs = Math.floor(totalMillis / 1000) % 60;
+    const millis = totalMillis % 1000;
+    return `${pad2(hours)}:${pad2(minutes)}:${pad2(secs)}.${String(millis).padStart(3, "0")}`;
+  }
+
+  function downloadSubtitles() {
+    if (!state.subs.cues.length) return;
+    const body = state.subs.cues.map((cue, index) => `${index + 1}\n${formatVttTime(cue.start)} --> ${formatVttTime(cue.end)}\n${cue.text}`).join("\n\n");
+    const blob = new Blob([`WEBVTT\n\n${body}\n`], { type: "text/vtt;charset=utf-8" });
+    const link = document.createElement("a");
+    const base = (state.subs.name || "clv-subtitles").replace(/\.[^.]+$/, "") || "clv-subtitles";
+    link.href = URL.createObjectURL(blob);
+    link.download = `${base}.vtt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    showToast("Файл .VTT сохранён");
+  }
+
+  /* ——— Files ——— */
+  function addLocalVideos(files) {
+    const file = files.find(isVideoFile);
+    if (!file) {
+      showToast("Поддерживаются видео MP4, WEBM и MOV", true);
+      return false;
+    }
+    state.tracks.filter((track) => track.isLocal).forEach((track) => {
+      try { URL.revokeObjectURL(track.src); } catch (_) { /* noop */ }
+    });
+    state.tracks = state.tracks.filter((track) => !track.isLocal);
+    const source = URL.createObjectURL(file);
+    const cleanTitle = (file.name || "Без названия").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || file.name;
+    const extension = (file.name.split(".").pop() || "VIDEO").toUpperCase();
+    const track = {
+      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      title: cleanTitle, alt: `${extension} · локальный файл`,
+      fileName: file.name, fileLabel: file.name,
+      src: source, poster: "", author: "Ваш файл", sourceName: "Локальный файл",
+      metaLine: `Локальный файл${file.size ? ` · ${formatFileSize(file.size)}` : ""}`,
+      duration: 0, quality: "LOCAL", fps: "—", ratio: "—",
+      size: file.size, mime: file.type, isLocal: true
+    };
+    state.tracks.push(track);
+    loadTrack(track, true);
+    showToast(`Открыт «${track.title}»`);
+    return true;
+  }
+
+  function handleFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const videoFiles = files.filter(isVideoFile);
+    const subtitleFiles = files.filter(isSubtitleFile);
+    if (videoFiles.length) addLocalVideos(videoFiles);
+    if (subtitleFiles.length) loadSubtitleFile(subtitleFiles[0]);
+    if (!videoFiles.length && !subtitleFiles.length) {
+      showToast("Неизвестный формат. Нужны видео или субтитры .SRT / .VTT", true);
+    }
+  }
+
+  function hasFilePayload(event) {
+    return Boolean(event.dataTransfer && Array.from(event.dataTransfer.types || []).includes("Files"));
+  }
+
+  /* ——— Settings / panels ——— */
+  function openSettings() {
+    els.settingsMenu.classList.add("open");
+    els.settingsBtn.setAttribute("aria-expanded", "true");
+    showControls(false);
+  }
+
+  function closeSettings() {
+    els.settingsMenu.classList.remove("open");
+    els.settingsBtn.setAttribute("aria-expanded", "false");
+    if (!els.video.paused) scheduleAutoHide();
+  }
+
+  function toggleSettings() {
+    if (els.settingsMenu.classList.contains("open")) closeSettings();
+    else openSettings();
+  }
+
+  function openKeysModal() {
+    state.lastFocused = document.activeElement;
+    els.keysModal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    const closeButton = $(".modal-close", els.keysModal);
+    if (closeButton) closeButton.focus({ preventScroll: true });
+  }
+
+  function closeKeysModal() {
+    if (!els.keysModal.classList.contains("open")) return;
+    els.keysModal.classList.remove("open");
+    document.body.style.overflow = "";
+    if (state.lastFocused && typeof state.lastFocused.focus === "function") {
+      state.lastFocused.focus({ preventScroll: true });
+    }
+  }
+
+  function showToast(message, isError = false) {
+    window.clearTimeout(state.toastTimer);
+    els.toastText.textContent = message;
+    els.toast.classList.toggle("error", Boolean(isError));
+    els.toast.classList.add("show");
+    state.toastTimer = window.setTimeout(() => els.toast.classList.remove("show"), 3100);
+  }
+
+  async function toggleFullscreen() {
+    const nativeElement = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (nativeElement) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      if (els.stage.requestFullscreen) {
+        await els.stage.requestFullscreen({ navigationUI: "hide" });
+      } else if (els.stage.webkitRequestFullscreen) {
+        els.stage.webkitRequestFullscreen();
+      } else if (els.video.webkitEnterFullscreen) {
+        els.video.webkitEnterFullscreen();
+      } else if (els.video.webkitSupportsFullscreen) {
+        els.video.webkitEnterFullscreen();
+      } else {
+        showToast("Полноэкранный режим недоступен в этом браузере", true);
+      }
+    } catch (_) {
+      showToast("Не удалось открыть полноэкранный режим", true);
+    }
+  }
+
+  function syncFullscreenUI() {
+    const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    els.stage.classList.toggle("is-fullscreen", active);
+    els.fsIconUse.setAttribute("href", active ? "#i-collapse" : "#i-expand");
+    els.headerFsIconUse.setAttribute("href", active ? "#i-collapse" : "#i-expand");
+    els.fsBtn.setAttribute("aria-label", active ? "Выйти из полноэкранного режима" : "На весь экран");
+    els.headerFsBtn.setAttribute("aria-label", active ? "Выйти из полноэкранного режима" : "На весь экран");
+  }
+
+  async function togglePictureInPicture() {
+    if (!document.pictureInPictureEnabled) {
+      showToast("Картинка в картинке не поддерживается этим браузером", true);
+      return;
+    }
+    try {
+      if (document.pictureInPictureElement) await document.exitPictureInPicture();
+      else await els.video.requestPictureInPicture();
+    } catch (_) {
+      showToast("Не удалось открыть картинку в картинке", true);
+    }
+  }
+
+  function openVideoPicker() {
+    els.videoInput.value = "";
+    els.videoInput.click();
+  }
+
+  function openSubtitlePicker() {
+    els.subtitleInput.value = "";
+    els.subtitleInput.click();
+  }
+
+  /* ——— link source actions ——— */
+  const DEFAULT_LINK_HINT = "YouTube · RuTube · VK Видео — вставьте адрес";
+
+  function setLinkHint(message, kind = "") {
+    if (!els.linkHint || !els.linkHintText) return;
+    els.linkHint.classList.remove("ok", "error");
+    if (kind) els.linkHint.classList.add(kind);
+    els.linkHintText.textContent = message;
+  }
+
+  function inspectLinkInput() {
+    const value = els.urlInput.value.trim();
+    els.urlClearBtn.hidden = !value;
+    els.urlField.classList.remove("is-invalid");
+    if (!value) {
+      setLinkHint(DEFAULT_LINK_HINT);
+      return null;
+    }
+    const result = parseVideoLink(value);
+    if (result.error) {
+      setLinkHint(result.error, "error");
+      return null;
+    }
+    setLinkHint(`${result.providerName} · ссылка распознана`, "ok");
+    return result;
+  }
+
+  function submitLinkForm(event) {
+    event.preventDefault();
+    const value = els.urlInput.value.trim();
+    const source = parseVideoLink(value);
+    if (source.error) {
+      els.urlField.classList.add("is-invalid");
+      els.urlInput.setAttribute("aria-invalid", "true");
+      setLinkHint(source.error, "error");
+      els.urlInput.focus({ preventScroll: true });
+      return;
+    }
+    els.urlInput.removeAttribute("aria-invalid");
+    loadEmbedSource(source, value);
+    setLinkHint(`${source.providerName} · плеер подключён`, "ok");
+  }
+
+  function openLinkExample(index) {
+    const example = LINK_EXAMPLES[index];
+    if (!example) return;
+    els.urlInput.value = example.url;
+    els.urlClearBtn.hidden = false;
+    els.urlField.classList.remove("is-invalid");
+    els.urlInput.removeAttribute("aria-invalid");
+    const source = parseVideoLink(example.url);
+    if (source.error) {
+      setLinkHint(source.error, "error");
+      return;
+    }
+    source.title = example.title;
+    source.author = example.author;
+    loadEmbedSource(source, example.url);
+    setLinkHint(`${source.providerName} · пример подключён`, "ok");
+    if (window.innerWidth <= 1020) {
+      els.stage.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function openEmbeddedOriginal() {
+    if (!state.embed || !state.embed.pageUrl) return;
+    window.open(state.embed.pageUrl, "_blank", "noopener,noreferrer");
+  }
+
+  /* ——— events ——— */
+  els.linkForm.addEventListener("submit", submitLinkForm);
+  els.urlInput.addEventListener("input", inspectLinkInput);
+  els.urlClearBtn.addEventListener("click", () => {
+    els.urlInput.value = "";
+    els.urlClearBtn.hidden = true;
+    els.urlField.classList.remove("is-invalid");
+    els.urlInput.removeAttribute("aria-invalid");
+    setLinkHint(DEFAULT_LINK_HINT);
+    els.urlInput.focus({ preventScroll: true });
+  });
+  els.linkExamples.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-example-index]");
+    if (!button) return;
+    openLinkExample(Number(button.dataset.exampleIndex));
+  });
+  els.embedBackBtn.addEventListener("click", () => returnToVideo(false));
+  els.backToVideoBtn.addEventListener("click", () => returnToVideo(false));
+  els.embedFsBtn.addEventListener("click", toggleFullscreen);
+  els.externalFsBtn.addEventListener("click", toggleFullscreen);
+  els.externalOriginalBtn.addEventListener("click", openEmbeddedOriginal);
+  els.demoLinkBtn.addEventListener("click", loadDemoTrack);
+  els.embedFrame.addEventListener("load", () => {
+    if (state.mode === "embed") els.stage.classList.remove("is-buffering");
+  });
+
+  els.playBtn.addEventListener("click", togglePlayback);
+  els.centerPlay.addEventListener("click", togglePlayback);
+  els.video.addEventListener("click", () => {
+    window.clearTimeout(state.clickTimer);
+    state.clickTimer = window.setTimeout(togglePlayback, 170);
+  });
+  els.video.addEventListener("dblclick", () => {
+    window.clearTimeout(state.clickTimer);
+    toggleFullscreen();
+  });
+  els.stage.addEventListener("click", (event) => {
+    if (event.target.closest("button, input, .controls, .settings-pop, .stage-top, .drop-overlay, .sub-overlay")) return;
+    if (event.target === els.video) return;
+    togglePlayback();
+  });
+  els.video.addEventListener("play", updatePlayUI);
+  els.video.addEventListener("pause", () => { els.stage.classList.remove("is-buffering"); updatePlayUI(); });
+  els.video.addEventListener("ended", () => { els.stage.classList.remove("is-buffering"); updatePlayUI(); });
+  els.video.addEventListener("waiting", () => {
+    if (!els.video.paused) els.stage.classList.add("is-buffering");
+  });
+  ["playing", "canplay", "error"].forEach((eventName) => {
+    els.video.addEventListener(eventName, () => els.stage.classList.remove("is-buffering"));
+  });
+  els.video.addEventListener("loadedmetadata", handleMetadata);
+  els.video.addEventListener("durationchange", updateTimeline);
+  els.video.addEventListener("timeupdate", () => { updateTimeline(); renderActiveSubtitles(); });
+  els.video.addEventListener("progress", updateTimeline);
+  els.video.addEventListener("seeking", () => renderActiveSubtitles(true));
+  els.video.addEventListener("seeked", () => { updateTimeline(); renderActiveSubtitles(true); });
+  els.video.addEventListener("volumechange", updateVolumeUI);
+  els.video.addEventListener("error", () => {
+    if (!els.video.currentSrc || !els.video.error || els.video.error.code === 1) return;
+    if (state.lastErrorSource === els.video.currentSrc) return;
+    state.lastErrorSource = els.video.currentSrc;
+    showToast("Этот файл не удалось открыть. Попробуйте MP4 (H.264) или WEBM.", true);
+  });
+
+  els.backBtn.addEventListener("click", () => seekBy(-10));
+  els.forwardBtn.addEventListener("click", () => seekBy(10));
+  els.muteBtn.addEventListener("click", toggleMute);
+  els.volumeSlider.addEventListener("input", () => setVolume(els.volumeSlider.value));
+  els.timeline.addEventListener("pointerdown", timelinePointerDown);
+  els.timeline.addEventListener("pointermove", timelinePointerMove);
+  els.timeline.addEventListener("pointerup", timelinePointerUp);
+  els.timeline.addEventListener("pointercancel", timelinePointerUp);
+  els.timeline.addEventListener("keydown", (event) => {
+    if (!Number.isFinite(els.video.duration)) return;
+    if (event.key === "ArrowLeft") { event.preventDefault(); event.stopPropagation(); seekBy(event.shiftKey ? -10 : -5); }
+    if (event.key === "ArrowRight") { event.preventDefault(); event.stopPropagation(); seekBy(event.shiftKey ? 10 : 5); }
+    if (event.key === "Home") { event.preventDefault(); event.stopPropagation(); seekBy(-els.video.duration); }
+    if (event.key === "End") { event.preventDefault(); event.stopPropagation(); els.video.currentTime = els.video.duration; updateTimeline(); }
+  });
+
+  els.stage.addEventListener("pointermove", () => showControls(true));
+  els.stage.addEventListener("pointerleave", hideControlsSoon);
+  els.controls.addEventListener("pointerenter", () => showControls(false));
+  els.controls.addEventListener("pointerleave", () => showControls(true));
+
+  els.ccBtn.addEventListener("click", () => toggleSubtitles());
+  els.ccSwitch.addEventListener("click", () => toggleSubtitles());
+  els.settingsCcSwitch.addEventListener("click", () => toggleSubtitles());
+  els.offsetPlus.addEventListener("click", () => adjustSubtitleOffset(0.1));
+  els.offsetMinus.addEventListener("click", () => adjustSubtitleOffset(-0.1));
+  els.panelOffsetPlus.addEventListener("click", () => adjustSubtitleOffset(0.1));
+  els.panelOffsetMinus.addEventListener("click", () => adjustSubtitleOffset(-0.1));
+  els.uploadSubBtn.addEventListener("click", openSubtitlePicker);
+  els.replaceSubBtn.addEventListener("click", openSubtitlePicker);
+  els.removeSubBtn.addEventListener("click", removeSubtitles);
+  els.downloadSubBtn.addEventListener("click", downloadSubtitles);
+  els.demoSubBtn.addEventListener("click", () => {
+    applySubtitleSource(
+      DEMO_SUBTITLES.map((cue, index) => `${index + 1}\n${formatVttTime(cue.start)} --> ${formatVttTime(cue.end)}\n${cue.text}`).join("\n\n"),
+      "clv_demo_ru.vtt", true
+    );
+  });
+
+  els.settingsBtn.addEventListener("click", (event) => { event.stopPropagation(); toggleSettings(); });
+  els.settingsMenu.addEventListener("click", (event) => event.stopPropagation());
+  document.addEventListener("click", (event) => {
+    if (!els.settingsMenu.classList.contains("open")) return;
+    if (els.settingsMenu.contains(event.target) || els.settingsBtn.contains(event.target)) return;
+    closeSettings();
+  });
+  $$("#speedOptions button").forEach((button) => {
+    button.addEventListener("click", () => setPlaybackRate(button.dataset.rate, true));
+  });
+  $$("#sizeOptions button").forEach((button) => {
+    button.addEventListener("click", () => applySubtitleSize(button.dataset.size, true));
+  });
+  els.rateIndicator.addEventListener("click", openSettings);
+  els.loopSwitch.addEventListener("click", () => setLoop(!state.loop, true));
+  els.pipBtn.addEventListener("click", togglePictureInPicture);
+  els.fsBtn.addEventListener("click", toggleFullscreen);
+  els.headerFsBtn.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", syncFullscreenUI);
+  document.addEventListener("webkitfullscreenchange", syncFullscreenUI);
+
+  els.videoInput.addEventListener("change", () => {
+    handleFiles(els.videoInput.files);
+    els.videoInput.value = "";
+  });
+  els.subtitleInput.addEventListener("change", () => {
+    const file = els.subtitleInput.files?.[0];
+    if (file) loadSubtitleFile(file);
+    els.subtitleInput.value = "";
+  });
+  ["openHeaderBtn", "addFileBtn", "playlistAddBtn", "footerOpen"].forEach((id) => {
+    const button = document.getElementById(id);
+    if (button) button.addEventListener("click", openVideoPicker);
+  });
+
+  els.playlist.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-track-id]");
+    if (!button) return;
+    const track = state.tracks.find((item) => item.id === button.dataset.trackId);
+    if (!track) return;
+    if (track.id === state.currentId) togglePlayback();
+    else loadTrack(track, true);
+  });
+
+  els.stage.addEventListener("dragenter", (event) => {
+    if (!hasFilePayload(event)) return;
+    event.preventDefault();
+    state.dragDepth += 1;
+    els.stage.classList.add("dragover");
+  });
+  els.stage.addEventListener("dragover", (event) => {
+    if (!hasFilePayload(event)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+  });
+  els.stage.addEventListener("dragleave", (event) => {
+    if (!hasFilePayload(event)) return;
+    state.dragDepth = Math.max(0, state.dragDepth - 1);
+    if (state.dragDepth === 0) els.stage.classList.remove("dragover");
+  });
+  els.stage.addEventListener("drop", (event) => {
+    if (!hasFilePayload(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    state.dragDepth = 0;
+    els.stage.classList.remove("dragover");
+    handleFiles(event.dataTransfer.files);
+  });
+  document.addEventListener("dragover", (event) => {
+    if (hasFilePayload(event)) event.preventDefault();
+  });
+  document.addEventListener("drop", (event) => {
+    if (!hasFilePayload(event) || event.defaultPrevented) return;
+    event.preventDefault();
+    handleFiles(event.dataTransfer.files);
+  });
+
+  $("#navPlayer").addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showControls(false);
+  });
+  $("#navPlaylist").addEventListener("click", () => {
+    els.sidePanel.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => els.playlist.querySelector("button")?.focus({ preventScroll: true }), 500);
+  });
+  $("#navKeys").addEventListener("click", openKeysModal);
+  $("#openKeysBtn").addEventListener("click", openKeysModal);
+  $("#footerKeys").addEventListener("click", openKeysModal);
+  $("#brandHome").addEventListener("click", (event) => {
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showControls(false);
+  });
+  $$("[data-close-modal]").forEach((button) => button.addEventListener("click", closeKeysModal));
+  els.keysModal.addEventListener("click", (event) => {
+    if (event.target === els.keysModal) closeKeysModal();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const target = event.target;
+    const isInput = target instanceof HTMLElement && (target.matches("input, textarea, select") || target.isContentEditable);
+    if (isInput) return;
+
+    if (event.key === "Escape") {
+      if (els.keysModal.classList.contains("open")) { closeKeysModal(); return; }
+      if (els.settingsMenu.classList.contains("open")) { closeSettings(); return; }
+      return;
+    }
+    if (els.keysModal.classList.contains("open")) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.code === "Space" && target instanceof Element && target.closest("button, a, [role='slider']")) return;
+
+    switch (event.code) {
+      case "Space":
+      case "KeyK":
+        event.preventDefault();
+        togglePlayback();
+        break;
+      case "ArrowLeft":
+        event.preventDefault();
+        seekBy(event.shiftKey ? -10 : -5);
+        break;
+      case "ArrowRight":
+        event.preventDefault();
+        seekBy(event.shiftKey ? 10 : 5);
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        setVolume(clamp(els.video.volume + 0.05, 0, 1));
+        showToast(`Громкость: ${Math.round(state.volume * 100)}%`);
+        break;
+      case "ArrowDown":
+        event.preventDefault();
+        setVolume(clamp(els.video.volume - 0.05, 0, 1));
+        showToast(`Громкость: ${Math.round(state.volume * 100)}%`);
+        break;
+      case "KeyM":
+        event.preventDefault();
+        toggleMute();
+        break;
+      case "KeyF":
+        event.preventDefault();
+        toggleFullscreen();
+        break;
+      case "KeyC":
+        event.preventDefault();
+        toggleSubtitles();
+        break;
+      case "KeyL":
+        event.preventDefault();
+        setLoop(!state.loop, true);
+        break;
+      case "Comma":
+      case "Period":
+        event.preventDefault();
+        if (!els.video.paused) els.video.pause();
+        els.video.currentTime = clamp(els.video.currentTime + (event.code === "Period" ? 1 / 30 : -1 / 30), 0, els.video.duration || 0);
+        updateTimeline();
+        renderActiveSubtitles(true);
+        break;
+      default:
+        if (/^Digit[0-9]$/.test(event.code) && Number.isFinite(els.video.duration) && els.video.duration > 0) {
+          event.preventDefault();
+          const fraction = Number(event.code.slice(5)) / 10;
+          els.video.currentTime = els.video.duration * clamp(fraction, 0, 0.99);
+          updateTimeline();
+          renderActiveSubtitles(true);
+        }
+    }
+  });
+
+  window.addEventListener("beforeunload", () => {
+    state.tracks.filter((track) => track.isLocal).forEach((track) => {
+      try { URL.revokeObjectURL(track.src); } catch (_) { /* noop */ }
+    });
+  });
+
+  /* ——— init ——— */
+  renderPlaylist();
+  applyMediaStateToVideo();
+  setVolume(state.volume, false);
+  setPlaybackRate(1, false);
+  setLoop(state.loop, false);
+  applySubtitleSize(state.subSize, false);
+  updateSubtitleUI();
+  updateTimeline();
+  setupMediaSession();
+  if (!document.pictureInPictureEnabled) els.pipBtn.hidden = true;
+  loadTrack(currentTrack(), false);
+  updateVolumeUI();
+  updateSubtitleOffsetUI();
+})();
+</script>
+</body>
+</html>
