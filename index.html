@@ -667,6 +667,40 @@
   @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
   .yt-provider-note{display:flex;align-items:center;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.065);font-family:var(--mono);font-size:6.8px;line-height:1.5;color:#5b5b61}
   .yt-provider-note .dot{width:3px;height:3px;border-radius:50%;background:#ff5c35;flex:none;box-shadow:0 0 0 2px rgba(255,92,53,.09)}
+  .search-providers{display:flex;gap:3px;padding:3px;margin-bottom:7px;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:#0a0a0b}
+  .search-provider{
+    appearance:none;flex:1;height:26px;display:flex;align-items:center;justify-content:center;gap:5px;
+    border:0;border-radius:5px;background:transparent;color:#77777d;font-size:9px;cursor:pointer;transition:.15s;padding:0;
+  }
+  .search-provider:hover{color:#e3dfd8}
+  .search-provider.active{color:#f5f1ea;background:rgba(255,255,255,.085);box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
+  .search-provider .provider-icon{width:13px;height:13px;border-radius:3px;font-size:4.5px}
+  .search-provider .provider-icon svg{width:6px;height:6px}
+  .search-provider.active .pi-youtube{color:#ff8b96}
+  .search-provider.active .pi-vk{color:#a8c8ff}
+  .vk-tools{margin-top:7px;padding:7px;border:1px solid rgba(76,139,245,.16);border-radius:6px;background:rgba(76,139,245,.045)}
+  .vk-token-row{display:flex;gap:4px}
+  .vk-token{
+    flex:1;min-width:0;height:25px;border:1px solid rgba(255,255,255,.12);border-radius:4px;
+    background:#09090a;color:#d6d3ce;font-family:var(--mono);font-size:7.5px;padding:0 7px;outline:0;
+  }
+  .vk-token:focus{border-color:rgba(76,139,245,.55)}
+  .vk-token::placeholder{color:#5c5c63;font-family:var(--sans)}
+  .vk-token-save{
+    appearance:none;flex:none;height:25px;padding:0 8px;border:1px solid rgba(76,139,245,.3);border-radius:4px;
+    background:rgba(76,139,245,.13);color:#bcd4ff;font-size:8px;cursor:pointer;transition:.15s;
+  }
+  .vk-token-save:hover{background:rgba(76,139,245,.22);color:#fff}
+  .vk-tools-note{margin:5px 0 0;font-size:7px;line-height:1.5;color:#7d818c}
+  .vk-tools-note b{color:#a9b4c9;font-weight:450}
+  .vk-tool-links{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+  .vk-tool-link{
+    appearance:none;border:0;background:transparent;padding:0;color:#98a6bc;font-size:7px;cursor:pointer;
+    text-decoration:underline;text-underline-offset:2px;transition:.15s;
+  }
+  .vk-tool-link:hover{color:#cfe0ff}
+  .yt-thumb.vk-thumb-placeholder{display:grid;place-items:center;background:linear-gradient(135deg,#1c2840,#10151f)}
+  .yt-thumb.vk-thumb-placeholder span{font-family:var(--mono);font-size:9px;color:#8fa8cf;letter-spacing:.06em}
 
   /* ——— empty player ——— */
   .empty-state{
@@ -1149,7 +1183,7 @@
                 <button class="switch" type="button" id="loopSwitch" aria-label="Повторять видео"></button>
               </div>
             </div>
-            <div class="source-note"><b>Источник:</b> <span id="settingsSource">Pexels / демо</span>. Файлы не покидают ваше устройство.</div>
+            <div class="source-note"><b>Источник:</b> <span id="settingsSource">не выбран</span>. Локальные файлы не покидают ваше устройство.</div>
           </div>
         </div>
 
@@ -1197,13 +1231,21 @@
         </div>
 
         <div class="search-view" id="searchView" role="tabpanel">
+          <div class="search-providers" role="tablist" aria-label="Площадка поиска">
+            <button class="search-provider active" type="button" data-search-provider="youtube" role="tab" aria-selected="true">
+              <span class="provider-icon pi-youtube" aria-hidden="true"><svg><use href="#i-play"></use></svg></span>YouTube
+            </button>
+            <button class="search-provider" type="button" data-search-provider="vk" role="tab" aria-selected="false">
+              <span class="provider-icon pi-vk" aria-hidden="true">VK</span>VK Видео
+            </button>
+          </div>
           <form class="yt-search-form" id="ytSearchForm" role="search">
             <div class="yt-search-row">
               <div class="yt-field">
                 <svg aria-hidden="true"><use href="#i-search"></use></svg>
-                <input id="ytSearchInput" type="search" placeholder="Запрос на YouTube…" aria-label="Поисковый запрос YouTube" autocomplete="off">
+                <input id="ytSearchInput" type="search" placeholder="Запрос на YouTube…" aria-label="Поисковый запрос" autocomplete="off">
               </div>
-              <button class="yt-submit" type="submit" id="ytSearchBtn" aria-label="Искать на YouTube" title="Искать">
+              <button class="yt-submit" type="submit" id="ytSearchBtn" aria-label="Искать видео" title="Искать">
                 <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
               </button>
             </div>
@@ -1215,9 +1257,20 @@
             <button class="quick-chip" type="button" data-search-chip="джаз">джаз</button>
           </div>
           <div class="yt-hint" id="ytHint" aria-live="polite"><i></i><span>Введите запрос — найдём видео на YouTube</span></div>
-          <div class="yt-results-head"><span>Результаты поиска</span><span id="ytCount">YouTube</span></div>
+          <div class="vk-tools" id="vkTools" hidden>
+            <div class="vk-token-row">
+              <input class="vk-token" id="vkTokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="access_token VK API — для живого поиска">
+              <button class="vk-token-save" type="button" id="vkTokenSave">ОК</button>
+            </div>
+            <p class="vk-tools-note">VK не отдаёт поиск без ключа. Вставьте <b>access_token</b> — поиск станет живым. Без ключа доступна подборка ниже.</p>
+            <div class="vk-tool-links">
+              <button class="vk-tool-link" type="button" id="vkOpenSearch">Открыть поиск во VK</button>
+              <button class="vk-tool-link" type="button" id="vkGetToken">Где взять токен</button>
+            </div>
+          </div>
+          <div class="yt-results-head"><span id="searchResultsTitle">Результаты поиска</span><span id="ytCount">YouTube</span></div>
           <div class="yt-results" id="ytResults" aria-live="polite"></div>
-          <div class="yt-provider-note"><span class="dot"></span>Поиск по открытому API · ролик открывается во встроенном плеере YouTube</div>
+          <div class="yt-provider-note"><span class="dot"></span><span id="searchProviderNote">Поиск по открытому API · ролик открывается во встроенном плеере YouTube</span></div>
         </div>
 
         <div class="link-view" id="linkView" role="tabpanel" hidden>
@@ -1252,7 +1305,7 @@
         <div class="sub-body">
           <div class="sub-external-note" id="subExternalNote" hidden>
             <svg class="icon-sm" aria-hidden="true"><use href="#i-cc"></use></svg>
-            <span>Для ссылок субтитры включает сам плеер площадки. Своя дорожка .SRT / .VTT работает с локальными файлами и демо.</span>
+            <span>Для ссылок субтитры включает сам плеер площадки. Своя дорожка .SRT / .VTT работает с локальными видеофайлами.</span>
           </div>
           <div id="subEmpty">
             <div class="sub-empty-icon"><span>CC</span><i></i></div>
@@ -1299,7 +1352,7 @@
   </main>
 
   <footer class="footer">
-    <div class="footer-left"><span>CLV PLAYER</span><span class="footer-dot"></span><span>YouTube Search Edition</span><span class="footer-dot"></span><span>Без рекламы и регистрации</span></div>
+    <div class="footer-left"><span>CLV PLAYER</span><span class="footer-dot"></span><span>YouTube + VK Search</span><span class="footer-dot"></span><span>Без рекламы и регистрации</span></div>
     <div class="footer-mid"><button class="footer-a" type="button" data-open-file>Открыть файл</button><button class="footer-a" type="button" id="footerKeys">Горячие клавиши</button><span>YouTube · RuTube · VK · MP4 · SRT</span></div>
     <div class="footer-right">сделано для внимательного просмотра <span>↗</span></div>
   </footer>
@@ -1357,6 +1410,21 @@
     { kind: "piped", base: "https://piped-api.garudalinux.org" },
     { kind: "invidious", base: "https://inv.nadeko.net" },
     { kind: "invidious", base: "https://invidious.flokinet.to" }
+  ];
+
+  const VK_SEED = [
+    {
+      ownerId: -41152133, videoId: 456258806, hash: "7f016f047b5fa540",
+      title: "S42 (6 двигателей)", author: "SpaceX", duration: 72, views: 0, thumb: ""
+    },
+    {
+      ownerId: -66669811, videoId: 456242347, hash: "",
+      title: "Основные элементы Python. Интенсив по программированию", author: "Skillbox", duration: 7855, views: 0, thumb: ""
+    },
+    {
+      ownerId: -66669811, videoId: 456245198, hash: "",
+      title: "Презентация проектов GameBox: «Cozy Fantasy»", author: "Skillbox", duration: 160, views: 0, thumb: ""
+    }
   ];
 
   const LINK_PROVIDERS = {
@@ -1420,6 +1488,9 @@
     sourceBadge: $("#sourceBadge"), ytSearchForm: $("#ytSearchForm"), ytSearchInput: $("#ytSearchInput"),
     ytSearchBtn: $("#ytSearchBtn"), ytResults: $("#ytResults"), ytHint: $("#ytHint"),
     ytHintText: $("#ytHint span"), ytCount: $("#ytCount"), ytQuickChips: $("#ytQuickChips"),
+    searchResultsTitle: $("#searchResultsTitle"), searchProviderNote: $("#searchProviderNote"),
+    vkTools: $("#vkTools"), vkTokenInput: $("#vkTokenInput"), vkTokenSave: $("#vkTokenSave"),
+    vkOpenSearch: $("#vkOpenSearch"), vkGetToken: $("#vkGetToken"),
     urlField: $("#urlField"), urlInput: $("#urlInput"), urlClearBtn: $("#urlClearBtn"),
     linkHint: $("#linkHint"), linkHintText: $("#linkHint span"), linkExamples: $("#linkExamples"),
     linkForm: $("#linkForm"), linkPanel: $("#sourcePanel"), subExternalNote: $("#subExternalNote"),
@@ -1448,7 +1519,7 @@
     muted: false,
     lastVolume: Number.isFinite(storedVolume) && storedVolume > 0 ? storedVolume : 0.85,
     subSize: parseFloat(storeGet("clv.subScale", "1")) || 1,
-    subs: { name: null, cues: [], enabled: false, offset: 0, demo: false },
+    subs: { name: null, cues: [], enabled: false, offset: 0 },
     activeCueKey: "__init__",
     dragging: false,
     wasPlaying: false,
@@ -1462,7 +1533,8 @@
     mode: "empty",
     embed: null,
     linkUrl: "",
-    search: { query: "", results: [], status: "idle", error: "", controller: null }
+    search: { provider: "youtube", query: "", results: [], status: "idle", error: "", note: "", controller: null, requestId: 0 },
+    vkToken: (() => { try { return sessionStorage.getItem("clv.vkToken") || ""; } catch (_) { return ""; } })()
   };
 
   function currentTrack() {
@@ -1593,6 +1665,7 @@
     els.metaIndex.textContent = "—";
     els.metaTitle.textContent = "CLV Player";
     els.metaLine.textContent = "YouTube · RuTube · VK Видео";
+    els.settingsSource.textContent = "не выбран";
     els.currentTime.textContent = "00:00";
     els.durationTime.textContent = "00:00";
     els.timelinePlayed.style.width = "0%";
@@ -1806,6 +1879,7 @@
       if (!title) return;
       const duration = kind === "piped" ? Number(item.duration) : Number(item.lengthSeconds);
       results.push({
+        provider: "youtube",
         id,
         title,
         author: String(item.uploaderName || item.author || "YouTube").trim(),
@@ -1856,19 +1930,28 @@
       renderSearchStatus("Найдите видео на YouTube", "Введите запрос выше. Покажем обложки, авторов и длительность — выбирайте и смотрите.");
       return;
     }
-    els.ytResults.innerHTML = results.map((result, index) => `
+    els.ytResults.innerHTML = results.map((result, index) => {
+      const thumbURL = result.provider === "vk"
+        ? (result.thumb || "")
+        : `https://i.ytimg.com/vi/${encodeURIComponent(result.id)}/mqdefault.jpg`;
+      const thumb = thumbURL
+        ? `<img src="${escapeHTML(thumbURL)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+        : `<span class="vk-thumb-placeholder"><span>VK</span></span>`;
+      const meta = [formatViews(result.views), result.uploaded].filter(Boolean).join(" · ");
+      return `
       <button class="yt-result" type="button" data-result-index="${index}" aria-label="Смотреть: ${escapeHTML(result.title)}">
-        <span class="yt-thumb">
-          <img src="https://i.ytimg.com/vi/${encodeURIComponent(result.id)}/mqdefault.jpg" alt="" loading="lazy" decoding="async">
+        <span class="yt-thumb${thumbURL ? "" : " vk-thumb-placeholder"}">
+          ${thumb}
           <span class="yt-thumb-play"><svg aria-hidden="true"><use href="#i-play"></use></svg></span>
           <span class="yt-thumb-duration">${result.duration ? formatSearchDuration(result.duration) : "LIVE"}</span>
         </span>
         <span class="yt-copy">
           <span class="yt-title">${escapeHTML(result.title)}</span>
           <span class="yt-author">${escapeHTML(result.author)}${result.verified ? '<span class="verified"><svg aria-hidden="true"><use href="#i-check"></use></svg></span>' : ""}</span>
-          <span class="yt-stats">${escapeHTML([formatViews(result.views), result.uploaded].filter(Boolean).join(" · ") || "YouTube")}</span>
+          <span class="yt-stats">${escapeHTML(meta || (result.provider === "vk" ? "VK Видео" : "YouTube"))}</span>
         </span>
-      </button>`).join("");
+      </button>`;
+    }).join("");
   }
 
   function setSearchHint(message, kind = "") {
@@ -1883,6 +1966,92 @@
       try { state.search.controller.abort(); } catch (_) { /* noop */ }
       state.search.controller = null;
     }
+  }
+
+  function buildVkSource(item) {
+    const params = new URLSearchParams({ oid: String(item.ownerId), id: String(item.videoId), hd: "2" });
+    if (item.hash) params.set("hash", item.hash);
+    const ownerName = String(item.author || (Number(item.ownerId) < 0 ? "Сообщество VK" : "VK Видео")).trim();
+    return {
+      provider: "vk", providerName: "VK Видео", code: "VK", hostLabel: "vk.com",
+      ownerId: Number(item.ownerId), videoId: Number(item.videoId), hash: item.hash || "",
+      id: `${item.ownerId}_${item.videoId}`,
+      embedUrl: `https://vk.com/video_ext.php?${params.toString()}`,
+      pageUrl: `https://vk.com/video${item.ownerId}_${item.videoId}`,
+      title: String(item.title || "Видео VK").trim(), author: ownerName,
+      duration: Number(item.duration) || 0, views: Number(item.views) || 0,
+      uploaded: item.uploaded || "", thumb: item.thumb || "",
+      verified: false, input: `https://vk.com/video${item.ownerId}_${item.videoId}`
+    };
+  }
+
+  function normalizeVkResults(items) {
+    return (Array.isArray(items) ? items : []).filter((item) => item && item.id && item.owner_id).map((item) => {
+      const images = Array.isArray(item.image) ? item.image.slice() : [];
+      const best = images.sort((a, b) => (Number(b?.width) || 0) - (Number(a?.width) || 0))[0];
+      let hash = "";
+      try {
+        if (item.player) hash = new URL(item.player).searchParams.get("hash") || "";
+      } catch (_) { /* player url is optional */ }
+      return buildVkSource({
+        ownerId: item.owner_id, videoId: item.id, hash,
+        title: item.title || "Видео VK",
+        author: item.owner_name || (Number(item.owner_id) < 0 ? "Сообщество VK" : "VK Видео"),
+        duration: item.duration, views: item.views,
+        uploaded: item.date ? new Date(Number(item.date) * 1000).toLocaleDateString("ru-RU") : "",
+        thumb: best?.url || ""
+      });
+    });
+  }
+
+  function vkJsonpSearch(query) {
+    return new Promise((resolve, reject) => {
+      const callbackName = `clvVkSearch_${Date.now()}`;
+      const script = document.createElement("script");
+      let timer = null;
+      const cleanup = () => {
+        window.clearTimeout(timer);
+        try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+        script.remove();
+      };
+      window[callbackName] = (payload) => {
+        cleanup();
+        if (!payload || payload.error) {
+          reject(new Error(payload?.error?.error_msg || "VK API вернул ошибку"));
+          return;
+        }
+        resolve(payload.response?.items || []);
+      };
+      script.onerror = () => { cleanup(); reject(new Error("VK API недоступен")); };
+      const params = new URLSearchParams({
+        q: query, count: "20", v: "5.199", access_token: state.vkToken, callback: callbackName
+      });
+      script.src = `https://api.vk.com/method/video.search?${params.toString()}`;
+      script.async = true;
+      timer = window.setTimeout(() => { cleanup(); reject(new Error("VK API не ответил")); }, 11000);
+      document.head.appendChild(script);
+    });
+  }
+
+  async function fetchVkSearch(query) {
+    state.search.note = "";
+    if (state.vkToken.trim()) {
+      try {
+        const results = normalizeVkResults(await vkJsonpSearch(query));
+        if (results.length) return results;
+        state.search.note = "Во VK по этому запросу ничего не найдено";
+        return [];
+      } catch (_) {
+        state.search.note = "Токен не сработал — показываем публичную подборку";
+      }
+    } else {
+      state.search.note = "Живой поиск VK требует access_token — ниже подборка";
+    }
+    const normalizedQuery = query.toLowerCase().trim();
+    const matched = VK_SEED.filter((item) => !normalizedQuery
+      || item.title.toLowerCase().includes(normalizedQuery)
+      || item.author.toLowerCase().includes(normalizedQuery));
+    return (matched.length ? matched : VK_SEED).map(buildVkSource);
   }
 
   async function fetchYoutubeSearch(query) {
@@ -1919,39 +2088,60 @@
       els.ytSearchInput.focus({ preventScroll: true });
       return;
     }
+    const isVk = state.search.provider === "vk";
+    const platform = isVk ? "VK Видео" : "YouTube";
+    const requestProvider = state.search.provider;
+    const requestId = (state.search.requestId || 0) + 1;
+    state.search.requestId = requestId;
     els.ytSearchInput.value = text;
     els.emptySearchInput.value = text;
     state.search.query = text;
     state.search.status = "loading";
     state.search.results = [];
-    setSearchHint(`Ищем «${text}» на YouTube…`);
+    state.search.note = "";
+    setSearchHint(`Ищем «${text}» ${isVk ? "во VK" : "на YouTube"}…`);
     els.ytCount.textContent = "поиск…";
     els.ytSearchBtn.disabled = true;
     renderSearchResults();
     try {
-      const results = await fetchYoutubeSearch(text);
+      const results = isVk ? await fetchVkSearch(text) : await fetchYoutubeSearch(text);
+      if (state.search.requestId !== requestId || state.search.provider !== requestProvider) return;
       state.search.results = results;
       state.search.status = results.length ? "ready" : "empty";
       state.search.error = "";
       els.ytCount.textContent = results.length ? `${results.length} видео` : "0 видео";
-      setSearchHint(results.length ? `Найдено: ${results.length}. Выберите видео, чтобы смотреть` : "По этому запросу ничего не нашлось", results.length ? "ok" : "error");
+      const hint = results.length
+        ? (state.search.note || `Найдено: ${results.length}. Выберите видео, чтобы смотреть`)
+        : (state.search.note || "По этому запросу ничего не нашлось");
+      setSearchHint(hint, results.length ? (state.search.note ? "" : "ok") : "error");
       renderSearchResults();
-      if (!options.silent) showToast(`YouTube: найдено ${results.length} видео`);
+      if (!options.silent) showToast(`${platform}: ${results.length ? `найдено ${results.length}` : "ничего не найдено"}`);
     } catch (_) {
+      if (state.search.requestId !== requestId || state.search.provider !== requestProvider) return;
       state.search.results = [];
       state.search.status = "error";
-      state.search.error = "Открытый API не ответил. Попробуйте ещё раз или вставьте прямую ссылку на видео.";
+      state.search.error = isVk
+        ? "VK API не ответил. Откройте поиск во VK или вставьте прямую ссылку на видео."
+        : "Открытый API не ответил. Попробуйте ещё раз или вставьте прямую ссылку на видео.";
       els.ytCount.textContent = "нет связи";
       setSearchHint("Поиск не ответил — вставьте ссылку вручную", "error");
       renderSearchResults();
     } finally {
-      els.ytSearchBtn.disabled = false;
+      if (state.search.requestId === requestId) els.ytSearchBtn.disabled = false;
     }
   }
 
   function playSearchResult(index) {
     const result = state.search.results[index];
     if (!result) return;
+    if (result.provider === "vk") {
+      loadEmbedSource(result, result.pageUrl);
+      els.urlInput.value = result.pageUrl;
+      els.urlClearBtn.hidden = false;
+      setLinkHint("VK Видео · ролик открыт", "ok");
+      if (window.innerWidth <= 1020) els.stage.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     const watchUrl = `https://www.youtube.com/watch?v=${result.id}`;
     const source = parseVideoLink(watchUrl);
     if (source.error) {
@@ -1965,6 +2155,77 @@
     els.urlClearBtn.hidden = false;
     setLinkHint("YouTube · ссылка распознана", "ok");
     if (window.innerWidth <= 1020) els.stage.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  const SEARCH_CHIPS = {
+    youtube: ["природа 4K", "космос", "lofi girl", "джаз"],
+    vk: ["природа", "музыка", "спорт", "документальное"]
+  };
+
+  function setSearchProvider(provider, focus = false) {
+    const isVk = provider === "vk";
+    state.search.provider = isVk ? "vk" : "youtube";
+    state.search.requestId = (state.search.requestId || 0) + 1;
+    els.ytSearchBtn.disabled = false;
+    if (isVk) cancelSearch();
+    $$("[data-search-provider]").forEach((button) => {
+      const active = (button.dataset.searchProvider === "vk") === isVk;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+    els.vkTools.hidden = !isVk;
+    els.vkTokenInput.value = state.vkToken;
+    els.ytSearchInput.placeholder = isVk ? "Запрос во VK Видео…" : "Запрос на YouTube…";
+    els.ytSearchInput.setAttribute("aria-label", isVk ? "Поисковый запрос VK Видео" : "Поисковый запрос YouTube");
+    els.sourceBadge.textContent = isVk ? "VK Видео" : "YouTube";
+    els.searchResultsTitle.textContent = isVk ? "VK Видео · подборка" : "Результаты поиска";
+    els.searchProviderNote.textContent = isVk
+      ? "VK Видео · ролик открывается во встроенном плеере VK. Часть видео может быть недоступна для встраивания."
+      : "Поиск по открытому API · ролик открывается во встроенном плеере YouTube";
+    els.ytQuickChips.innerHTML = SEARCH_CHIPS[isVk ? "vk" : "youtube"]
+      .map((chip) => `<button class="quick-chip" type="button" data-search-chip="${escapeHTML(chip)}">${escapeHTML(chip)}</button>`)
+      .join("");
+    state.search.results = [];
+    state.search.note = "";
+    state.search.status = isVk ? "ready" : "idle";
+    if (isVk) {
+      state.search.results = VK_SEED.map(buildVkSource);
+      state.search.note = state.vkToken ? "Введите запрос — найдём во VK" : "Без токена — публичная подборка VK";
+      els.ytCount.textContent = `${VK_SEED.length} видео`;
+      setSearchHint(state.search.note);
+    } else {
+      els.ytCount.textContent = "YouTube";
+      setSearchHint("Введите запрос — найдём видео на YouTube");
+    }
+    renderSearchResults();
+    if (focus) window.setTimeout(() => els.ytSearchInput.focus({ preventScroll: true }), 120);
+  }
+
+  function saveVkToken() {
+    state.vkToken = els.vkTokenInput.value.trim();
+    try {
+      if (state.vkToken) sessionStorage.setItem("clv.vkToken", state.vkToken);
+      else sessionStorage.removeItem("clv.vkToken");
+    } catch (_) { /* session storage is optional */ }
+    if (!state.vkToken) {
+      setSearchProvider("vk");
+      setSearchHint("Токен очищен — показываем подборку VK");
+      return;
+    }
+    els.vkTools.hidden = false;
+    setSearchHint("VK: токен сохранён на эту сессию", "ok");
+    const query = els.ytSearchInput.value.trim();
+    if (query) runYoutubeSearch(query);
+    else {
+      state.search.provider = "vk";
+      els.ytCount.textContent = "VK · готов";
+    }
+  }
+
+  function openVkSearch() {
+    const query = els.ytSearchInput.value.trim();
+    const url = `https://vkvideo.ru/search/video${query ? `?q=${encodeURIComponent(query)}` : ""}`;
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   function updateMediaSession(track) {
@@ -2483,7 +2744,7 @@
     if (hasSubtitles) {
       els.subFileName.textContent = subs.name || "subtitles.srt";
       els.subFileName.title = subs.name || "";
-      els.subFileMeta.textContent = `${subs.cues.length} ${pluralReplicas(subs.cues.length)} · ${subs.demo ? "демо-дорожка" : "готово"}`;
+      els.subFileMeta.textContent = `${subs.cues.length} ${pluralReplicas(subs.cues.length)} · готово`;
     }
     [els.ccSwitch, els.settingsCcSwitch].forEach((button) => {
       button.disabled = !hasSubtitles || isEmbed;
@@ -2827,6 +3088,7 @@
     event.preventDefault();
     const query = els.emptySearchInput.value.trim();
     goToSourceTab("search");
+    setSearchProvider("youtube");
     runYoutubeSearch(query);
     if (query) {
       window.setTimeout(() => els.ytSearchInput.focus({ preventScroll: true }), 120);
@@ -2843,6 +3105,7 @@
   const activateSearchChip = (event) => {
     const chip = event.target.closest("[data-search-chip]");
     if (!chip) return;
+    if (els.emptyChips.contains(chip)) setSearchProvider("youtube");
     els.ytSearchInput.value = chip.dataset.searchChip;
     els.emptySearchInput.value = chip.dataset.searchChip;
     runYoutubeSearch(chip.dataset.searchChip);
@@ -2855,7 +3118,22 @@
     els.sourcePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
   els.emptyLinkBtn.addEventListener("click", () => goToSourceTab("link", true));
+  els.vkTokenSave.addEventListener("click", saveVkToken);
+  els.vkTokenInput.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    saveVkToken();
+  });
+  els.vkOpenSearch.addEventListener("click", openVkSearch);
+  els.vkGetToken.addEventListener("click", () => {
+    window.open("https://dev.vk.com/ru/api/access-token/getting-started", "_blank", "noopener,noreferrer");
+  });
   document.addEventListener("click", (event) => {
+    const providerTab = event.target.closest("[data-search-provider]");
+    if (providerTab) {
+      setSearchProvider(providerTab.dataset.searchProvider);
+      return;
+    }
     const tab = event.target.closest("[data-source-tab]");
     if (tab) {
       goToSourceTab(tab.dataset.sourceTab, false);
@@ -3128,6 +3406,7 @@
   /* ——— init ——— */
   renderLinkExamples();
   renderSearchStatus("Найдите видео на YouTube", "Введите запрос выше. Покажем обложки, авторов и длительность — выбирайте и смотрите.");
+  setSearchProvider("youtube");
   applyMediaStateToVideo();
   setVolume(state.volume, false);
   setPlaybackRate(1, false);
