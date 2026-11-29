@@ -1058,9 +1058,8 @@
                 <button type="button" id="emptyLinkBtn"><svg class="icon-sm" aria-hidden="true"><use href="#i-link"></use></svg>Вставить ссылку</button>
                 <button type="button" data-source-tab="link"><svg class="icon-sm" aria-hidden="true"><use href="#i-external"></use></svg>RuTube · VK</button>
               </div>
-              <div class="empty-vpn"><i></i>YouTube доступен без VPN</div>
               <div class="empty-providers">
-                <span class="empty-provider"><span class="provider-icon pi-youtube"><svg><use href="#i-play"></use></svg></span>YouTube · зеркало</span>
+                <span class="empty-provider"><span class="provider-icon pi-youtube"><svg><use href="#i-play"></use></svg></span>YouTube</span>
                 <span class="empty-provider"><span class="provider-icon pi-rutube">RT</span>RuTube</span>
                 <span class="empty-provider"><span class="provider-icon pi-vk">VK</span>VK Видео</span>
               </div>
@@ -1078,7 +1077,6 @@
           <div class="stage-top" id="stageTop">
             <div class="file-label" title="Текущий источник"><i></i><span id="fileLabel">источник не выбран</span></div>
             <div class="stage-badges">
-              <span class="v-badge ru-badge" id="ruBadge" hidden>БЕЗ VPN</span>
               <span class="v-badge" id="stageQuality" hidden>—</span>
               <span class="v-badge" id="stageCcBadge" style="display:none">CC</span>
               <span class="v-badge" id="stageDuration">00:14</span>
@@ -1152,11 +1150,6 @@
               <span class="settings-title"><i></i>Настройки</span>
               <span class="settings-sub">CLV / 1.0</span>
             </div>
-            <div class="setting-group">
-              <div class="setting-row"><span class="setting-label">YouTube без VPN</span><span class="direct-status"><i></i><span id="ytModeStatus">зеркало</span></span></div>
-              <p class="ru-mode-note"><b>Зеркало Invidious:</b> iframe открывается без домена YouTube, VPN не требуется. Если плеер не отвечает — смените зеркало.</p>
-              <button class="direct-fallback-link" type="button" id="forceEmbedBtn">Сменить зеркало</button>
-            </div>
             <div class="setting-group" id="directOptionsGroup" hidden>
               <div class="setting-row">
                 <span class="setting-label">Прямой поток</span>
@@ -1222,9 +1215,6 @@
           </div>
           <div class="under-right embed-actions" id="embedActions" hidden>
             <span class="embed-source-note"><i></i>Резервный плеер площадки</span>
-            <button class="under-action" type="button" id="switchMirrorBtn" hidden>
-              <svg class="icon-sm" aria-hidden="true"><use href="#i-external"></use></svg>Другое зеркало
-            </button>
             <button type="button" id="retryDirectBtn" hidden></button>
 
             <button class="under-action" type="button" id="externalOriginalBtn">
@@ -1274,14 +1264,14 @@
             <button class="quick-chip" type="button" data-search-chip="lofi girl">lofi girl</button>
             <button class="quick-chip" type="button" data-search-chip="джаз">джаз</button>
           </div>
-          <div class="yt-hint" id="ytHint" aria-live="polite"><i></i><span>Без VPN: встроенный плеер открывается через зеркало</span></div>
+          <div class="yt-hint" id="ytHint" aria-live="polite"><i></i><span>Введите запрос — найдём видео на YouTube</span></div>
           <div class="yt-results-head"><span id="searchResultsTitle">Результаты поиска</span><span id="ytCount">YouTube</span></div>
           <div class="yt-results" id="ytResults" aria-live="polite"></div>
-          <div class="yt-provider-note"><span class="dot"></span><span id="searchProviderNote">Работает в России: iframe через зеркало Invidious, без VPN</span></div>
+          <div class="yt-provider-note"><span class="dot"></span><span id="searchProviderNote">Поиск по открытому API · ролик открывается во встроенном плеере YouTube</span></div>
         </div>
 
         <div class="link-view" id="linkView" role="tabpanel" hidden>
-              <p class="link-intro">Вставьте ссылку — <b>площадка определится сама.</b> YouTube откроется через прокси, без VPN.</p>
+              <p class="link-intro">Вставьте ссылку на видео — <b>площадка определится сама.</b></p>
           <form class="link-form" id="linkForm" novalidate>
             <div class="url-field" id="urlField">
               <svg class="url-icon" aria-hidden="true"><use href="#i-link"></use></svg>
@@ -1423,15 +1413,6 @@
     { kind: "invidious", base: "https://invidious.flokinet.to" }
   ];
 
-  const YT_EMBED_MIRRORS = [
-    { host: "inv.nadeko.net", make: (id) => `https://inv.nadeko.net/embed/${encodeURIComponent(id)}?autoplay=1` },
-    { host: "yewtu.be", make: (id) => `https://yewtu.be/embed/${encodeURIComponent(id)}?autoplay=1` },
-    { host: "invidious.private.coffee", make: (id) => `https://invidious.private.coffee/embed/${encodeURIComponent(id)}?autoplay=1` },
-    { host: "iv.melmac.space", make: (id) => `https://iv.melmac.space/embed/${encodeURIComponent(id)}?autoplay=1` },
-    { host: "invidious.nerdvpn.de", make: (id) => `https://invidious.nerdvpn.de/embed/${encodeURIComponent(id)}?autoplay=1` },
-    { host: "inv.tux.pizza", make: (id) => `https://inv.tux.pizza/embed/${encodeURIComponent(id)}?autoplay=1` }
-  ];
-
   const PIPED_STREAM_INSTANCES = [
     "https://ytapi.dc09.ru",
     "https://pipedapi.nosebs.ru",
@@ -1522,10 +1503,10 @@
     ytHintText: $("#ytHint span"), ytCount: $("#ytCount"), ytQuickChips: $("#ytQuickChips"),
     directOptionsGroup: $("#directOptionsGroup"), qualityOptions: $("#qualityOptions"),
     directQualityStatus: $("#directQualityStatus"), directAudioStatus: $("#directAudioStatus"),
-    directStreamStatus: $("#directStreamStatus"), forceEmbedBtn: $("#forceEmbedBtn"),
-    retryDirectBtn: $("#retryDirectBtn"), switchMirrorBtn: $("#switchMirrorBtn"), directLoadingNote: $("#directLoadingNote"),
+    directStreamStatus: $("#directStreamStatus"),
+    retryDirectBtn: $("#retryDirectBtn"), directLoadingNote: $("#directLoadingNote"),
     directLoadingTitle: $("#directLoadingTitle"), directLoadingSub: $("#directLoadingSub"),
-    ruBadge: $("#ruBadge"), ytModeStatus: $("#ytModeStatus"),
+
     urlField: $("#urlField"), urlInput: $("#urlInput"), urlClearBtn: $("#urlClearBtn"),
     linkHint: $("#linkHint"), linkHintText: $("#linkHint span"), linkExamples: $("#linkExamples"),
     linkForm: $("#linkForm"), linkPanel: $("#sourcePanel"), subExternalNote: $("#subExternalNote"),
@@ -1568,7 +1549,7 @@
     mode: "empty",
     embed: null,
     linkUrl: "",
-    mirrorIndex: clamp(parseInt(storeGet("clv.mirror", "0"), 10) || 0, 0, YT_EMBED_MIRRORS.length - 1),
+
     search: { query: "", results: [], status: "idle", error: "", controller: null, requestId: 0 },
     direct: {
       requestId: 0, source: null, model: null, candidates: [],
@@ -1759,7 +1740,6 @@
     } catch (_) { /* noop */ }
     els.stage.classList.remove("embed-active", "is-paused", "controls-hidden", "is-buffering", "direct-loading");
     els.stage.classList.add("is-empty");
-    els.ruBadge.hidden = true;
     els.retryDirectBtn.hidden = true;
     els.embedBackBtn.hidden = true;
     els.embedFsBtn.hidden = true;
@@ -2052,7 +2032,7 @@
       return `
       <button class="yt-result" type="button" data-result-index="${index}" aria-label="Смотреть: ${escapeHTML(result.title)}">
         <span class="yt-thumb">
-          <img src="https://inv.nadeko.net/vi/${encodeURIComponent(result.id)}/mqdefault.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+          <img src="https://i.ytimg.com/vi/${encodeURIComponent(result.id)}/mqdefault.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
           <span class="yt-thumb-play"><svg aria-hidden="true"><use href="#i-play"></use></svg></span>
           <span class="yt-thumb-duration">${result.duration ? formatSearchDuration(result.duration) : "LIVE"}</span>
         </span>
@@ -2635,8 +2615,6 @@
     els.video.setAttribute("poster", poster);
     els.stage.classList.remove("embed-active", "is-empty", "is-paused", "controls-hidden", "is-buffering");
     els.stage.classList.add("direct-loading");
-    els.ruBadge.hidden = false;
-    els.ruBadge.textContent = "БЕЗ VPN";
     els.videoTitle.textContent = source.title || "Видео YouTube";
     els.videoAlt.textContent = "YouTube · прямой поток";
     els.nowIndex.textContent = "Подключаем поток";
@@ -2676,57 +2654,20 @@
     els.timelineThumb.style.left = "0%";
     els.timelineBuffered.style.width = "0%";
     els.subtitlesOverlay.innerHTML = "";
-    els.directLoadingTitle.textContent = "YouTube без VPN…";
+    els.directLoadingTitle.textContent = "Загружаем видео…";
     els.directLoadingSub.textContent = "Piped API → прокси-поток → video + audio";
     els.retryDirectBtn.hidden = true;
     updateSubtitleUI();
     showControls(false);
   }
 
-  function makeYouTubeMirror(source) {
-    if (!source || !source.id) return source;
-    const mirror = YT_EMBED_MIRRORS[state.mirrorIndex % YT_EMBED_MIRRORS.length] || YT_EMBED_MIRRORS[0];
-    return {
-      ...source,
-      provider: "youtube",
-      providerName: "YouTube · зеркало",
-      code: "YT",
-      hostLabel: mirror.host,
-      embedUrl: mirror.make(source.id),
-      pageUrl: source.pageUrl || `https://www.youtube.com/watch?v=${source.id}`,
-      publicPageUrl: `https://${mirror.host}/watch?v=${encodeURIComponent(source.id)}`,
-      mirrored: true
-    };
-  }
-
-  function applyYtModeUI() {
-    if (els.ytModeStatus) {
-      els.ytModeStatus.textContent = `зеркало · ${YT_EMBED_MIRRORS[state.mirrorIndex % YT_EMBED_MIRRORS.length].host}`;
-    }
-  }
-
-  function cycleYouTubeMirror() {
-    state.mirrorIndex = (state.mirrorIndex + 1) % YT_EMBED_MIRRORS.length;
-    storeSet("clv.mirror", state.mirrorIndex);
-    const source = state.embed || state.direct.source;
-    if (!source) return;
-    const mirror = makeYouTubeMirror({ ...source, providerName: "YouTube" });
-    loadEmbedSource(mirror, state.linkUrl || source.pageUrl, { forceEmbed: true, mirror: true });
-    applyYtModeUI();
-    showToast(`Зеркало без VPN: ${mirror.hostLabel}`);
-  }
-
-  function fallbackYouTubeToEmbed(reason = "") {
+  function fallbackYouTubeToEmbed() {
     const source = state.direct.source || (state.embed && state.embed.provider === "youtube" ? state.embed : null);
     if (!source) return;
     state.direct.requestId += 1;
     cleanupDirectMedia();
     endDirectSession();
-    state.tracks = state.tracks.filter((track) => !track.isYouTubeDirect);
-    if (!state.tracks.some((track) => track.id === state.currentId)) state.currentId = null;
-    const mirror = makeYouTubeMirror(source);
-    showToast(reason ? "Прямой поток недоступен — включено зеркало без VPN" : "Включено зеркало YouTube", true);
-    loadEmbedSource(mirror, state.linkUrl || source.pageUrl, { forceEmbed: true, mirror: true });
+    loadEmbedSource(source, state.linkUrl || source.pageUrl, { forceEmbed: true });
   }
 
   async function playYouTubeDirect(source, rawInput) {
@@ -2854,7 +2795,6 @@
 
   function setVideoModeUI() {
     endDirectSession();
-    els.ruBadge.hidden = true;
     state.mode = "video";
     state.embed = null;
     window.clearTimeout(state.hideTimer);
@@ -2866,13 +2806,11 @@
     } catch (_) { /* iframe may be unavailable */ }
     els.embedBackBtn.hidden = true;
     els.embedFsBtn.hidden = true;
-    els.switchMirrorBtn.hidden = true;
     els.videoActions.hidden = false;
     els.embedActions.hidden = true;
     els.subExternalNote.hidden = true;
     els.stageDuration.hidden = false;
     els.stageCcBadge.hidden = false;
-    els.ruBadge.hidden = true;
     updateSubtitleUI();
   }
 
@@ -2900,18 +2838,11 @@
     updateTimeline();
   }
 
-  function loadEmbedSource(source, rawInput, options = {}) {
+  function loadEmbedSource(source, rawInput) {
     if (!source) return;
-    if (source.provider === "youtube" && !options.forceEmbed) {
-      const mirror = makeYouTubeMirror(source);
-      loadEmbedSource(mirror, rawInput, { forceEmbed: true, mirror: true });
-      return;
-    }
     if (!source.embedUrl) return;
     endDirectSession();
     cleanupDirectMedia();
-    els.ruBadge.hidden = !(options.mirror || source.mirrored);
-    els.ruBadge.textContent = "БЕЗ VPN";
     state.mode = "embed";
     state.embed = source;
     state.linkUrl = rawInput || source.input || "";
@@ -2946,21 +2877,20 @@
     els.videoActions.hidden = true;
     els.embedActions.hidden = false;
     els.retryDirectBtn.hidden = true;
-    els.switchMirrorBtn.hidden = !(source.provider === "youtube" && source.mirrored);
     els.subExternalNote.hidden = false;
     els.stageCcBadge.hidden = true;
     els.sourceLink.hidden = false;
 
     els.metaIndex.textContent = source.code;
     els.metaTitle.textContent = source.author || "YouTube";
-    els.metaLine.textContent = `${source.providerName} · встроенный плеер без VPN`;
+    els.metaLine.textContent = `${source.providerName} · встроенный плеер`;
     const separator = $(".meta-line .sep");
     if (separator) separator.style.display = "";
     els.sourceLink.style.display = "";
-    els.sourceLink.textContent = source.mirrored ? "зеркало" : "оригинал";
-    els.sourceLink.href = source.publicPageUrl || source.pageUrl;
+    els.sourceLink.textContent = "оригинал";
+    els.sourceLink.href = source.pageUrl;
     els.settingsSource.textContent = source.providerName;
-    els.playbackPrivacy.textContent = source.mirrored ? "Зеркало Invidious · без VPN" : "Встроенный плеер площадки";
+    els.playbackPrivacy.textContent = "Встроенный плеер площадки";
 
     els.subtitlesOverlay.innerHTML = "";
     state.activeCueKey = "empty";
@@ -3719,7 +3649,7 @@
     runYoutubeSearch(els.ytSearchInput.value);
   });
   window.addEventListener("online", () => {
-    if (state.mode === "embed" && state.embed?.mirrored) showToast("Сеть восстановлена — зеркало YouTube доступно");
+    if (state.mode === "embed") showToast("Сеть восстановлена");
   });
   els.emptySearchForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -3912,15 +3842,6 @@
     const button = event.target.closest("[data-direct-quality]");
     if (button) switchDirectQuality(Number(button.dataset.directQuality));
   });
-  els.forceEmbedBtn.addEventListener("click", () => {
-    closeSettings();
-    if (state.embed && state.embed.provider === "youtube") {
-      cycleYouTubeMirror();
-      return;
-    }
-    showToast("Сначала откройте видео YouTube");
-  });
-  els.switchMirrorBtn.addEventListener("click", cycleYouTubeMirror);
   els.pipBtn.addEventListener("click", togglePictureInPicture);
   els.fsBtn.addEventListener("click", toggleFullscreen);
   els.headerFsBtn.addEventListener("click", toggleFullscreen);
@@ -4073,8 +3994,7 @@
 
   /* ——— init ——— */
   renderLinkExamples();
-  applyYtModeUI();
-  renderSearchStatus("Найдите видео на YouTube", "Работает без VPN: ролик открывается во встроенном плеере через зеркало Invidious. Покажем обложки, авторов и длительность.");
+  renderSearchStatus("Найдите видео на YouTube", "Введите запрос выше. Покажем обложки, авторов и длительность — выбирайте и смотрите.");
   applyMediaStateToVideo();
   setVolume(state.volume, false);
   setPlaybackRate(1, false);
